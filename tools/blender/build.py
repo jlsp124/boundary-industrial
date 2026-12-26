@@ -24,6 +24,7 @@ def arguments():
     parser.add_argument('--open-door', action='store_true')
     parser.add_argument('--workshop', action='store_true')
     parser.add_argument('--sunset', action='store_true')
+    parser.add_argument('--evening', action='store_true')
     parser.add_argument('--views', nargs='*', choices=VIEWS, default=[])
     parser.add_argument('--samples', type=int, default=5)
     parser.add_argument('--size', type=int, nargs=2, default=[900, 540])
@@ -68,6 +69,9 @@ def main():
     if args.workshop:
         from workshop import joinery
         joinery()
+    if args.evening:
+        from evening import close_up
+        close_up(scene)
     if args.film:
         from flight import sequence
         return sequence(scene,args)

@@ -38,7 +38,8 @@ def curtain_wall(p, u, top):
     b('Sign', 23.92, -3.05, top/2, .36, .4, top+.12)
     b('Zinc', 12.1, -1.32, top+.11, 24.25, 3.51, .27)
     if DETAILED:
-        for j in range(9):
+        # Keep horizontal joints inside the rainscreen at either clear height.
+        for j in range(1, math.ceil((top-.12)/3.8)):
             b('Steel', 1.06, -2.61, j*3.8, 2.04, .05, .043)
         for j in range(51):
             b('Slate' if j%5==0 else 'Char', .34 + j*.454, -2.62, (top+23.4)/2,
