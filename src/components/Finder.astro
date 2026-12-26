@@ -1,0 +1,124 @@
+---
+import Icon from './Icon.astro'
+import Studio from './Studio.astro'
+import { buildings, units, area, statusLabels, unitHref, number } from '../data/units'
+import { columnNames, compareLimit } from '../data/finder'
+---
+<section id="units" class="finder frame" aria-labelledby="finder-title">
+  <div class="finder-heading">
+    <div class="finder-index">
+      <h2 id="finder-title">Unit finder</h2>
+      <p>Illustrative plans and availability</p>
+    </div>
+    <a class="back-units" href="#units" hidden><Icon name="back" size={19} />Back to results</a>
+    <div class="shortlist">
+      <button type="button" class="clear-choice" hidden>Clear</button>
+      <button type="button" class="compare-trigger" disabled>Compare (<span class="compare-count">0</span>)</button>
+    </div>
+  </div>
+  <form id="filters" aria-label="Filter units" autocomplete="off" method="dialog">
+    <div class="filter-bar">
+      <label><span class="sr-only">Building</span>
+        <select name="building"><option value="all">Both buildings</option>{buildings.map(b => <option value={b}>Building {b}</option>)}</select>
+        <Icon name="chevron" size={16} />
+      </label>
+      <label><span class="sr-only">Availability</span>
+        <select name="status">{Object.entries(statusLabels).map(([status,label]) => <option value={status}>{label}</option>)}<option value="all">All units</option></select>
+        <Icon name="chevron" size={16} />
+      </label>
+      <button type="button" class="filter-toggle" aria-expanded="false" aria-controls="size-filters"><span>Size &amp; layout</span><Icon name="plus" size={16}/></button>
+      <span class="filter-summary"></span>
+      <button type="reset" class="reset-filter" hidden>Reset</button>
+    </div>
+    <div class="filter-panel" id="size-filters" hidden>
+      <label>Measure by
+        <select name="basis"><option value="total">Total area</option><option value="ground">Ground floor</option></select>
+        <Icon name="chevron" size={16} />
+      </label>
+      <label>Minimum sq ft<input name="min" inputmode="numeric" type="text" maxlength="7" placeholder="Any" aria-describedby="filter-error" /></label>
+      <label>Maximum sq ft<input name="max" inputmode="numeric" type="text" maxlength="7" placeholder="Any" aria-describedby="filter-error" /></label>
+      <label>Mezzanine
+        <select name="mezz"><option value="either">Any layout</option><option value="yes">With mezzanine</option><option value="no">No mezzanine</option></select>
+        <Icon name="chevron" size={16} />
+      </label>
+      <button type="submit" class="apply-filters button dark">Show results</button>
+    </div>
+    <p id="filter-error" role="alert" hidden></p>
+  </form>
+  <div class="studio-message small" role="status" hidden></div>
+  <div class="finder-main">
+    <Studio />
+    <div id="results" class="schedule">
+      <div class="schedule-header">
+        <h3 id="result-count" aria-live="polite">{units.length} units</h3>
+        <button id="sort" type="button" aria-label="Sort by floor area">Area <Icon name="down" size={14}/></button>
+        <span>Compare</span>
+      </div>
+      <div class="result-scroll" tabindex="0" aria-label="Matching units" role="region">
+        <ul class="results-list">
+          {units.map(u =>
+            <li class="unit-row" data-unit={u.id} data-status={u.status}>
+              <a href={unitHref(u)}>
+                <strong class="unit-name">{u.id}</strong>
+                <span class="status small"><i></i>{statusLabels[u.status]}</span>
+                <div class="row-size">
+                  <span class="row-total">{area(u.total)}</span>
+                  <span class="small">{u.mezzanine ? number(u.mezzanine)+' sq ft mezz.' : 'Single level'}</span>
+                </div>
+              </a>
+              <label class="check" title={'Compare '+u.id}>
+                <input type="checkbox" aria-label={'Compare '+u.id} value={u.id} autocomplete="off"/>
+                <Icon name="check" size={15}/>
+              </label>
+            </li>
+          )}
+        </ul>
+        <div class="none" hidden>
+          <h3>No matching units</h3>
+          <p>Try a wider size range or choose all units.</p>
+          <button type="button" class="text-link" id="try-again">Reset filters <Icon name="reset" size={16}/></button>
+        </div>
+      </div>
+      <div class="list-note small">Select up to {compareLimit} units to compare.</div>
+    </div>
+    <article class="unit-detail" id="unit-detail" hidden aria-labelledby="detail-title">
+      <div class="detail-header">
+        <h3 id="detail-title">Unit</h3>
+        <span class="status small"><i></i><span id="detail-status"></span></span>
+      </div>
+      <p class="detail-context">Illustrative plan and availability</p>
+      <dl class="specs">{columnNames.map(name => <div><dt>{name}</dt><dd></dd></div>)}</dl>
+      <p class="detail-mezz small"></p>
+      <div class="detail-actions">
+        <a id="plan-link" class="line-link" href="#units"><span>View floor plan</span><Icon name="arrow" size={18}/></a>
+        <a id="unit-enquiry" class="button primary" href="#enquire">Request plans &amp; pricing <Icon name="up-right" size={19}/></a>
+        <div class="detail-tools">
+          <button type="button" class="text-link" id="add-unit" aria-pressed="false"><Icon name="compare" size={17}/><span>Add to compare</span></button>
+          <button type="button" class="text-link" data-share="unit"><Icon name="share" size={17}/>Share unit</button>
+        </div>
+        <div class="share-box" role="status" hidden><span></span><input type="text" aria-label="Unit link" readonly hidden /></div>
+      </div>
+    </article>
+  </div>
+  <p class="finder-note small">Total area includes any mezzanine. Confirm usable floor space and loading clearances against the final drawings.</p>
+  <noscript>
+    <p>JavaScript is off. The full illustrative schedule below includes ground and upper areas, clear heights and opening sizes.</p>
+    {units.map(u => <details><summary>{u.id} · {statusLabels[u.status]} · {area(u.total)}</summary>
+      <p>{u.width} × {u.depth} ft. Ground floor {area(u.ground)}, mezzanine {area(u.mezzanine)}, clear height {u.clear} ft. Loading door {u.doorWidth} × {u.doorHeight} ft.</p>
+    </details>)}
+  </noscript>
+</section>
+<dialog id="compare-modal" class="modal" aria-labelledby="compare-title">
+  <div class="modal-head">
+    <h2 id="compare-title">Compare units</h2>
+    <button class="square" type="button" data-close aria-label="Close comparison"><Icon name="close"/></button>
+  </div>
+  <p class="small" id="compare-note">Illustrative inventory. Check all measurements against approved drawings.</p>
+  <div class="compare-grid"></div>
+  <div class="compare-footer">
+    <button class="text-link" type="button" data-close><Icon name="back" size={17}/>Return to finder</button>
+    <button type="button" class="text-link" data-share="compare"><Icon name="share" size={17}/>Share comparison</button>
+    <a class="button primary" id="compare-enquiry" href="#enquire">Enquire about units <Icon name="up-right" size={18}/></a>
+  </div>
+  <div class="share-box" role="status" hidden><span></span><input type="text" aria-label="Comparison link" readonly hidden /></div>
+</dialog>

@@ -27,7 +27,7 @@ export function plan(u: Unit, upper: boolean, metric: boolean) {
   const line = (path:string, colour=ink, stroke=.3,attr='') =>
     xml.push('<path d="'+path+'" stroke="'+colour+'" stroke-width="'+stroke+'" fill="none" '+attr+'/>')
   const text = (x:number,y:number,value:string,scale=1,fill=ink,weight=520,angle=0) =>
-    xml.push('<text text-anchor="middle" transform="translate('+x+' '+y+') rotate('+angle+')" font-weight="'+weight+'" font-size="'+font*scale+'" letter-spacing="-.025em" fill="'+fill+'">'+value+'</text>')
+    xml.push('<text text-anchor="middle" transform="translate('+x+' '+y+') rotate('+angle+') scale('+(font*scale/64)+')" font-weight="'+weight+'" font-size="64" letter-spacing="-.025em" fill="'+fill+'">'+value+'</text>')
   function dimensions(width:number, height:number, y:number, topOffset:number, scale:number) {
     const at = y-topOffset
     const x = -scale*6

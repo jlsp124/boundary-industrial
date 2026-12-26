@@ -1,0 +1,29 @@
+.compare-grid { margin-block: 26px; }
+.compare-grid table { border-collapse: collapse; width: 100%; text-align: left; table-layout: fixed; letter-spacing: -.024em; }
+.compare-grid th, .compare-grid td { padding: 12px 5px; vertical-align: middle; }
+.compare-grid tr { border-bottom: 1px solid var(--line); }
+.compare-grid thead tr { border-color: var(--ink); }
+.compare-grid tbody th { font-size: 14px; color: var(--soft); font-weight: 470; }
+.compare-grid thead th { font: 565 27px/1.1 var(--display); letter-spacing: -.04em; }
+.compare-grid thead a { display: inline-block; padding-block: 9px; border-bottom: 1px solid var(--ink); }
+.compare-grid thead button { min-width: 40px; min-height: 40px; margin-left: 6px; font: 400 22px var(--sans); }
+.compare-grid thead button:hover { background-color: var(--mist); }
+.compare-grid td { font-size: 16px; font-weight: 530; }
+.compare-footer { justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.compare-footer .button { gap: 20px; }
+@media (max-width: 660px) {
+  .compare-grid { margin: 16px 0; }
+  .compare-grid :is(table,thead,tbody,tr,th,td) { display: block; }
+  .compare-grid tr { display: grid; grid-template-columns: repeat(var(--columns),minmax(0,1fr)); gap: 1px 5px; padding-block: 6px; }
+  .compare-grid tbody th { grid-column: 1/-1; padding: 0; font-size: 12px; }
+  .compare-grid thead th:first-child { display: none; }
+  .compare-grid thead th { padding: 1px 0; font-size: 20px; }
+  .compare-grid thead button { min-width: 31px; margin: 0; }
+  .compare-grid td { padding: 0; font-size: clamp(12px,3.4vw,16px); }
+  .compare-footer { gap: 6px; }
+  .compare-footer .button { width: 100%; }
+  .compare-footer .text-link { font-size: 13px; gap: 5px; }
+}
+@media (max-width:390px) {
+  .compare-footer .text-link { font-size:12px; }
+}

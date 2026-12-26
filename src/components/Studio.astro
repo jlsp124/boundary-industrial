@@ -1,0 +1,85 @@
+---
+import Icon from './Icon.astro'
+import { units, buildings, statusLabels, area, unitHref } from '../data/units'
+const rows = buildings.map(id => units.filter(u => u.building === id).sort((a,b) => a.centerX-b.centerX))
+---
+<div class="studio" data-mode="site" id="studio" role="group" aria-label="Architectural views">
+  <div class="studio-bar">
+    <div class="switcher" role="group" aria-label="Select a view">
+      <button type="button" id="view-3d" aria-pressed="false"><Icon name="cube" size={17}/>3D view</button>
+      <button type="button" id="view-site" aria-pressed="true"><Icon name="plan" size={17}/>Site plan</button>
+      <button type="button" id="view-floor" aria-pressed="false" hidden><Icon name="plan" size={17}/>Floor plan</button>
+    </div>
+    <div class="studio-utility">
+      <button id="roof" type="button" class="tool" title="Remove roof"><Icon name="roof" size={18}/><span>Remove roof</span></button>
+      <button id="isolate" type="button" class="tool" title="Isolate unit" hidden><Icon name="cube" size={18}/><span>Isolate</span></button>
+      <button id="expand-plan" type="button" class="tool" aria-label="Enlarge plan" title="Enlarge plan"><Icon name="expand" size={18}/></button>
+    </div>
+  </div>
+
+  <div class="stage-model">
+    <div class="canvas-wrap" aria-hidden="true"></div>
+    <div class="pick-labels" aria-hidden="true"></div>
+    <div class="orbit-tools" role="group" aria-label="Camera controls">
+      <button type="button" data-camera="left" aria-label="Rotate left" title="Rotate left"><Icon name="rotate"/></button>
+      <button type="button" data-camera="right" aria-label="Rotate right" title="Rotate right"><Icon name="rotate"/></button>
+      <span></span>
+      <button type="button" data-camera="in" aria-label="Zoom in" title="Zoom in"><Icon name="plus"/></button>
+      <button type="button" data-camera="out" aria-label="Zoom out" title="Zoom out"><Icon name="minus"/></button>
+      <span></span>
+      <button type="button" data-camera="reset" aria-label="Reset camera" title="Reset camera"><Icon name="reset"/></button>
+    </div>
+    <div class="orbit-tip small">Drag to orbit</div>
+  </div>
+
+  <div class="site-drawing" aria-label="Unit positions along the shared court" role="group">
+    {rows.map((row,index) =>
+      <div class="site-row">
+        <span class="micro">Building {row[0].building}</span>
+        <div class="site-bays">
+          {row.map(u =>
+            <a style={'--width: '+u.width} data-unit={u.id} data-status={u.status} href={unitHref(u)}
+              aria-label={'Unit '+u.id+', '+statusLabels[u.status]+', '+area(u.total)}>
+              {u.mezzanine > 0 && <i style={'width:'+u.mezzWidth/u.width*100+'%;height:'+u.mezzDepth/u.depth*100+'%'}></i>}
+              <span>{u.id}</span>
+              <b style={'left:'+(u.doorX-u.doorWidth/2)/u.width*100+'%;width:'+u.doorWidth/u.width*100+'%'}></b>
+            </a>
+          )}
+        </div>
+        {index !== rows.length-1 && <div class="court-road micro"><Icon name="back" size={16}/><span>Shared court</span><Icon name="arrow" size={16}/></div>}
+      </div>
+    )}
+  </div>
+
+  <div class="floor-shell" id="inline-floor">
+    <div class="floor-content" role="group" aria-label="Measured floor plan">
+      <div class="floor-switches">
+        <div class="switcher" role="group" aria-label="Floor level">
+          <button id="ground" type="button" aria-pressed="true">Ground</button>
+          <button id="upper" type="button" aria-pressed="false">Mezzanine</button>
+        </div>
+        <div class="switcher" role="group" aria-label="Dimensions">
+          <button id="feet" type="button" aria-pressed="true">ft</button>
+          <button id="metres" type="button" aria-pressed="false">m</button>
+        </div>
+      </div>
+      <div id="plan-sheet"></div>
+      <p id="plan-note" class="small"></p>
+    </div>
+  </div>
+  <div class="legend small" aria-label="Illustrative status">
+    {Object.entries(statusLabels).map(([status,label]) => <span data-status={status}><i></i>{label}</span>)}
+    <span data-status="dim"><i></i>Filtered out</span>
+  </div>
+</div>
+<dialog id="plan-modal" class="modal" aria-labelledby="plan-title">
+  <div class="modal-head">
+    <h2 id="plan-title">Floor plan</h2>
+    <div class="modal-end">
+      <button type="button" class="square" id="print-plan" aria-label="Print plan" title="Print plan"><Icon name="print"/></button>
+      <button type="button" class="square" data-close aria-label="Close plan"><Icon name="close"/></button>
+    </div>
+  </div>
+  <div id="large-floor" class="floor-shell"></div>
+  <p class="drawing-credit small">BOUNDARY / Independent concept. Illustrative dimensions only. Verify openings, clearances and usable area against approved drawings.</p>
+</dialog>
