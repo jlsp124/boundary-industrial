@@ -19,7 +19,7 @@ export function plan(u: Unit, upper: boolean, metric: boolean) {
     (upper ? length(mw)+' by '+length(md)+' at the front of the unit.' :
       length(w)+' by '+length(d)+', grade door '+length(door)+' wide and '+length(u.doorHeight)+' high.')
   const xml = [
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+size.join(' ')+'" role="img" aria-label="'+description+'" font-family="Inter,Arial,sans-serif" fill="'+ink+'">',
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+size.join(' ')+'" role="img" aria-label="'+description+'" font-family="Instrument Sans,Arial,sans-serif" fill="'+ink+'">',
     '<defs><pattern id="cut" patternUnits="userSpaceOnUse" width="2.5" height="2.5"><path d="M0 2.5L2.5 0" stroke="#bdc9c1" stroke-width=".25"/></pattern></defs>',
   ]
   const rect = (x:number,y:number,width:number,height:number,fill:string,extra='') =>
@@ -84,6 +84,11 @@ export function plan(u: Unit, upper: boolean, metric: boolean) {
   xml.push('</svg>')
   return {
     xml: xml.join(''),
+    summary: [
+      'Total area '+surface(u.total), 'Clear height '+length(u.clear),
+      'Ground floor '+surface(u.ground), 'Loading door '+length(door)+' × '+length(u.doorHeight),
+      'Mezzanine '+(u.mezzanine ? surface(u.mezzanine) : 'none'), 'Width × depth '+length(w)+' × '+length(d),
+    ],
     note: upper ? 'Deck level '+length(u.mezzLevel)+' above the slab. The orange edge marks the guardrail.'
       : 'Grade door '+length(door)+' wide × '+length(u.doorHeight)+' high.'+
         (u.mezzanine ? ' Hatched area has '+length(u.underMezz)+' clearance below the mezzanine.' : ' No mezzanine.'),

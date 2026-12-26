@@ -72,14 +72,3 @@ const rows = buildings.map(id => units.filter(u => u.building === id).sort((a,b)
     <span data-status="dim"><i></i>Filtered out</span>
   </div>
 </div>
-<dialog id="plan-modal" class="modal" aria-labelledby="plan-title">
-  <div class="modal-head">
-    <h2 id="plan-title">Floor plan</h2>
-    <div class="modal-end">
-      <button type="button" class="square" id="print-plan" aria-label="Print plan" title="Print plan"><Icon name="print"/></button>
-      <button type="button" class="square" data-close aria-label="Close plan"><Icon name="close"/></button>
-    </div>
-  </div>
-  <div id="large-floor" class="floor-shell"></div>
-  <p class="drawing-credit small">BOUNDARY / Independent concept. Illustrative dimensions only. Verify openings, clearances and usable area against approved drawings.</p>
-</dialog>

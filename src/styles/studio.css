@@ -133,9 +133,11 @@
 @media print {
   body:has(#plan-modal[open]) > *:not(main), main:has(#plan-modal[open]) > *:not(#plan-modal) { display: none !important; }
   html:has(#plan-modal[open]), body:has(#plan-modal[open]) { overflow: visible; }
-  #plan-modal[open] { display: block; width: 100%; height: auto; max-height: initial; position: static; overflow: visible; }
+  #plan-modal[open] { display: block; width: 100%; height: auto; max-height: initial; position: static; overflow: visible; padding: 0; transform: none; opacity: 1; }
   #plan-modal::backdrop, #plan-modal .modal-end, #plan-modal .floor-switches { display: none; }
   #plan-modal .floor-content { grid-template-rows: 1fr auto; }
+  #plan-modal #large-floor { background: transparent; }
+  #plan-modal #plan-sheet { print-color-adjust: exact; }
 }
 
 .bay-tag.dot { width: 12px; height: 12px; font-size: 0; padding: 0; border-radius: 50%; border: 1.75px solid white; }

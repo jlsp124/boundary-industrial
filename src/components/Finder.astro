@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro'
 import Studio from './Studio.astro'
+import PaperHeader from './PaperHeader.astro'
 import { buildings, units, area, statusLabels, unitHref, number } from '../data/units'
 import { columnNames, compareLimit } from '../data/finder'
 ---
@@ -111,7 +112,21 @@ import { columnNames, compareLimit } from '../data/finder'
     </details>)}
   </noscript>
 </section>
+<dialog id="plan-modal" class="modal" aria-labelledby="plan-title">
+  <PaperHeader />
+  <div class="modal-head">
+    <h2 id="plan-title">Floor plan</h2>
+    <div class="modal-end">
+      <button type="button" class="square" id="print-plan" aria-label="Print plan" title="Print plan"><Icon name="print"/></button>
+      <button type="button" class="square" data-close aria-label="Close plan"><Icon name="close"/></button>
+    </div>
+  </div>
+  <div id="large-floor" class="floor-shell"></div>
+  <div class="paper-specs"></div>
+  <p class="drawing-credit small">BOUNDARY · Independent concept. Illustrative dimensions only. Verify openings, clearances and usable area against approved drawings.</p>
+</dialog>
 <dialog id="compare-modal" class="modal" aria-labelledby="compare-title">
+  <PaperHeader />
   <div class="modal-head">
     <h2 id="compare-title">Compare units</h2>
     <button class="square" type="button" data-close aria-label="Close comparison"><Icon name="close"/></button>

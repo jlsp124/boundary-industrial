@@ -1,0 +1,39 @@
+.paper-header, .paper-specs, .paper-notes { display: none; }
+@page { margin: 15mm 16mm; }
+@media print {
+  :root { --paper: white; --white: white; color: #151b19; background: white; }
+  .paper-header {
+    display: flex; justify-content: space-between; gap: 10mm; align-items: center;
+    padding-bottom: 4mm; border-bottom: 1pt solid; margin-bottom: 9mm;
+  }
+  .paper-header strong { font: 480 24pt/1 var(--name); letter-spacing: .01em; }
+  .paper-header span { font: 455 10pt/1.33 var(--sans); text-align: right; }
+  .print-identity,.drawing-credit { font-size: 10pt; color: #44524d; margin-top: 6mm; padding-top: 4mm; border-top: 1px solid; }
+  #contact-title,.modal-head h2 { font-size: 26pt; letter-spacing: -.04em; margin-bottom: 2mm; }
+  #brief .copy,#brief-purpose { font-size: 11pt; }
+  #brief li { margin: 2mm 0; line-height: 1.4; font-size: 11pt; }
+  #brief-questions { padding-left: 1.15em; }
+  #brief:not(:has(#brief-questions li:nth-child(5))) .paper-notes {
+    display: block; margin: 12mm 0 10mm; break-inside: avoid; font-size: 12pt; font-weight: 535;
+  }
+  .paper-notes div { height: 12mm; border-bottom: 1px solid var(--line); }
+  #plan-modal #large-floor { height: 54vh; margin-top: 2mm; padding: 0; }
+  #plan-modal #plan-note { font-size: 11pt; }
+  .paper-specs {
+    display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line);
+    margin-top: 5mm; gap: 1mm 8mm; padding-top: 3mm; font-size: 10pt;
+  }
+  html:has(#compare-modal[open]) { overflow: visible; }
+  body:has(#compare-modal[open]) > *:not(main), main:has(#compare-modal[open]) > *:not(#compare-modal),
+  #compare-modal :is(button,.compare-footer,.share-box),#compare-modal::backdrop { display: none !important; }
+  #compare-modal[open] { display: block; position: static; padding: 0; width: 100%; height: auto; max-height: none; opacity: 1; transform: none; overflow: visible; }
+  #compare-modal .compare-grid { margin-block: 3mm; }
+  #compare-modal .compare-grid a { border: none; }
+}
+@media print and (orientation:landscape) {
+  .paper-header { margin-bottom: 4mm; }
+  .paper-specs { margin-top: 2mm; }
+  #plan-modal #large-floor { height: 48vh; }
+  .paper-notes div { display: none; }
+  #brief .paper-notes { visibility: hidden; margin: 0; }
+}

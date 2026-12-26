@@ -16,6 +16,11 @@ export function initDrawing() {
     plate.innerHTML = result.xml
     write('#plan-note',result.note)
     write('#plan-title',result.title)
+    one('.paper-specs',dialog).replaceChildren(...result.summary.map(text=>{
+      const line = document.createElement('p')
+      line.textContent = text
+      return line
+    }))
     upper.hidden = !unit.mezzanine
     setPressed(ground,!top)
     setPressed(upper,top)

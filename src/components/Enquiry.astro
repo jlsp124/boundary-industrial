@@ -2,6 +2,7 @@
 import { units, area } from '../data/units'
 import { topics, roles } from '../data/enquiry'
 import Icon from './Icon.astro'
+import PaperHeader from './PaperHeader.astro'
 const path = import.meta.env.BASE_URL+'views/'
 ---
 <section id="enquire" class="contact" aria-labelledby="contact-title">
@@ -11,6 +12,7 @@ const path = import.meta.env.BASE_URL+'views/'
       sizes="(max-width: 880px) 100vw, 47vw" loading="lazy" decoding="async" />
   </div>
   <div class="enquiry-sheet">
+    <PaperHeader />
     <h2 class="heading" id="contact-title">Plans and pricing</h2>
     <form id="enquiry-form" method="dialog" autocomplete="off" novalidate hidden>
       <p class="copy">Choose a unit and prepare a printable list of questions for a sales team.</p>
@@ -55,7 +57,8 @@ const path = import.meta.env.BASE_URL+'views/'
         <button type="button" id="brief-edit" class="text-link">Edit</button>
         <button type="button" id="brief-clear" class="text-link">Start over</button>
       </div>
-      <p class="print-identity">BOUNDARY · Industrial condominiums in Prince George, BC. Independent concept. All plans and availability are illustrative.</p>
+      <div class="paper-notes">Notes<div></div><div></div><div></div></div>
+      <p class="print-identity">Independent architectural concept. All plans and availability are illustrative.</p>
     </div>
     <noscript>
       <p class="copy">For a conversation with a sales team, ask for current plans, pricing, strata fees, permitted uses and a construction schedule. The interactive checklist needs JavaScript. This demo does not send enquiries.</p>
