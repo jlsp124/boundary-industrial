@@ -1,5 +1,5 @@
 import tracks from '../data/tracks.json'
-import { all, clamp, motion, one, prepareMedia, ramp, smooth } from './dom'
+import { all, clamp, motion, one, prepareMedia, ramp, saveData, smooth } from './dom'
 
 const span = (n: number, a: number, b: number) => smooth(ramp(n,a,b))
 const tall = matchMedia('(max-aspect-ratio: 3/4)')
@@ -29,9 +29,8 @@ export function initFlight() {
   const chapters = all('.roof-link')
   const progressBar = one('.reel')
   const meter = one('.reel div')
-  const connection = (navigator as Navigator & {connection?:{saveData?: boolean}}).connection
   const source = () => tall.matches ? video.dataset.tall : video.dataset.wide
-  const permitted = () => !!source() && !motion.matches && !connection?.saveData && !!video.canPlayType('video/mp4')
+  const permitted = () => !!source() && !motion.matches && !saveData && !!video.canPlayType('video/mp4')
   let track = tracks.wide
   let width = 0, height = 0, plateWidth = 0, plateHeight = 0
   let target = 0, progress = 0, last = 0, raf = 0
@@ -147,7 +146,7 @@ export function initFlight() {
     const endMix = live ? fade : span(p,.33,.78)
 
     opacity(title,1-span(p,.014,.10))
-    title.style.marginTop = -span(p,0,.14)*height*.14+'px'
+    title.style.transform = 'translate(-50%,calc(-50% - '+span(p,0,.14)*height*.14+'px))'
     opacity(caption,intro)
     caption.style.translate = '0 '+-(1-intro)*22+'px'
     greeting.inert = p > .078

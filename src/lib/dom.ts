@@ -1,4 +1,5 @@
 export const motion = matchMedia('(prefers-reduced-motion: reduce)')
+export const saveData = (navigator as Navigator & {connection?:{saveData?: boolean}}).connection?.saveData === true
 
 export function one<T extends HTMLElement = HTMLElement>(selector: string, root: ParentNode = document): T {
   const el = root.querySelector<T>(selector)

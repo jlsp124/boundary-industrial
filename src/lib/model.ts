@@ -1,6 +1,6 @@
 import {
-  Box3, Color, DirectionalLight, HemisphereLight, Mesh, MeshStandardMaterial, Object3D,
-  OrthographicCamera, PCFShadowMap, PlaneGeometry, Raycaster, Scene, ShadowMaterial,
+  BasicShadowMap, Box3, Color, DirectionalLight, HemisphereLight, Mesh, MeshLambertMaterial, Object3D,
+  OrthographicCamera, PlaneGeometry, Raycaster, Scene, ShadowMaterial,
   Vector2, Vector3, WebGLRenderer, type Material, type BufferGeometry,
 } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
@@ -48,13 +48,12 @@ function disposeTree(root: Object3D) {
   surfaces.forEach(m => m.dispose())
 }
 
-export async function mountModel(holder: HTMLElement, layer: HTMLElement, cb: Callbacks, initial: ModelState) {
-  const canvas = document.createElement('canvas')
-  const context = canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'})
-  if (!context) throw new Error('WebGL 2 is unavailable')
-  const renderer = new WebGLRenderer({canvas,context,alpha:true,antialias:true})
+export async function mountModel(context: WebGL2RenderingContext, holder: HTMLElement, layer: HTMLElement,
+  cb: Callbacks, initial: ModelState) {
+  const canvas = context.canvas as HTMLCanvasElement
+  const renderer = new WebGLRenderer({canvas,context,alpha:true})
   renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = PCFShadowMap
+  renderer.shadowMap.type = BasicShadowMap
   renderer.shadowMap.autoUpdate = false
   renderer.setClearColor(0x000000,0)
   let model: Object3D
@@ -77,10 +76,9 @@ export async function mountModel(holder: HTMLElement, layer: HTMLElement, cb: Ca
   sun.castShadow = true
   sun.shadow.bias = -.00038
   sun.shadow.normalBias = .095
-  sun.shadow.radius = 2.5
   sun.shadow.mapSize.setScalar(matchMedia('(max-width: 700px)').matches ? 1024 : 2048)
   const ambient = new HemisphereLight(0xe9f2ff,0xc2b59d,2.14)
-  const surface = new MeshStandardMaterial({vertexColors:true,roughness:.84,metalness:.035})
+  const surface = new MeshLambertMaterial({vertexColors:true})
   const shadow = new Mesh(new PlaneGeometry(2000,2000),new ShadowMaterial({color:0x24362d,opacity:.22}))
   shadow.rotation.x = -PI/2
   shadow.receiveShadow = true
@@ -132,6 +130,7 @@ export async function mountModel(holder: HTMLElement, layer: HTMLElement, cb: Ca
   let state = initial
   let width = 1, height = 1, dirty = true, active = true, disposed = false
   let raf = 0, last = 0, moving = true, scale = 1
+  let rotating = false, slowFrames = 0, motionPixels = 980000
   let yaw = -.39, tilt = .91, zoom = 1, lift = state.cut ? 1 : 0
   let targetYaw = yaw, targetTilt = tilt, targetZoom = 1
   let isolate = state.alone && state.selected ? 1 : 0
@@ -144,9 +143,10 @@ export async function mountModel(holder: HTMLElement, layer: HTMLElement, cb: Ca
 
   function fit(instant=false) {
     const u = state.selected
-    const direction = u ? u.rotation*PI/180-.52 : -.39
+    // Look across the overhead door to the stair, keeping the side wall out of its way.
+    const direction = u ? u.rotation*PI/180+.5 : -.39
     targetYaw = nearest(yaw,direction)
-    targetTilt = u ? (state.cut ? 1.04 : .61) : .91
+    targetTilt = u ? (state.cut ? 1.07 : .61) : .91
     targetZoom = 1
     goalSize.copy(full)
     goal.set(0,3,0)
@@ -183,7 +183,8 @@ export async function mountModel(holder: HTMLElement, layer: HTMLElement, cb: Ca
     const focus = state.selected && state.alone
     const radius = focus ? 33 : 157
     const aim = focus ? goal : new Vector3(0,0,0)
-    sun.position.copy(aim).add(new Vector3(-126,181,95))
+    const sign = focus ? state.selected!.sign : 1
+    sun.position.copy(aim).add(new Vector3(126*sign,181,95*sign))
     sun.target.position.copy(aim)
     sun.target.updateMatrixWorld()
     Object.assign(sun.shadow.camera,{left:-radius,right:radius,top:radius,bottom:-radius,near:5,far:445})
@@ -212,7 +213,7 @@ export async function mountModel(holder: HTMLElement, layer: HTMLElement, cb: Ca
     const show = !!u && state.alone && isolate>.98 && zoom < 1.42
     dims.forEach(({rule,note}) => { rule.hidden = note.hidden = !show })
     if (!u || !show) return
-    const front = Math.cos(yaw)*u.sign > 0 ? -4.9 : u.depth+4.9
+    const front = Math.cos(yaw)*u.sign > 0 ? -9.3 : u.depth+5.8
     const side = Math.sin(yaw)*u.sign < 0 ? -5.3 : u.width+5.3
     const lines = [
       [at(u,0,front,0),at(u,u.width,front,0)],
@@ -295,7 +296,21 @@ export async function mountModel(holder: HTMLElement, layer: HTMLElement, cb: Ca
   function draw(now:number) {
     raf = 0
     if (!active || disposed || !holder.clientWidth) return
+    const elapsed = now-last
     animate(now)
+    const turning = moving || !!drag?.turned
+    if (rotating && turning && elapsed<250) {
+      slowFrames = elapsed>32 ? slowFrames+1 : Math.max(0,slowFrames-1)
+      if (slowFrames>=3) motionPixels = 310000
+    }
+    rotating = turning
+    // Supersample the settled drawing once. Limit fill cost during orbit on slower devices.
+    const pixels = turning ? motionPixels : 2150000
+    const cap = turning ? Math.min(1.5,devicePixelRatio) : 2
+    const density = Math.min(cap, Math.sqrt(pixels/(width*height)))
+    if (renderer.getPixelRatio()!==density) renderer.setPixelRatio(density)
+    if (canvas.width!==Math.floor(width*density) || canvas.height!==Math.floor(height*density))
+      renderer.setSize(width,height,false)
     place()
     renderer.render(scene,camera)
     if (moving) request()
@@ -305,9 +320,6 @@ export async function mountModel(holder: HTMLElement, layer: HTMLElement, cb: Ca
     if (disposed || !active || !holder.clientWidth || !holder.clientHeight) return
     width = holder.clientWidth
     height = holder.clientHeight
-    const density = Math.min(devicePixelRatio, width<620 ? 2 : 1.75, Math.sqrt(1900000/(width*height)))
-    renderer.setPixelRatio(density)
-    renderer.setSize(width,height,false)
     request()
   }
 
@@ -350,7 +362,11 @@ export async function mountModel(holder: HTMLElement, layer: HTMLElement, cb: Ca
       cb.hover(u?.id ?? '')
     }
   }
-  const end = () => { drag=null; canvas.classList.remove('dragging') }
+  const end = () => {
+    if (drag?.turned) request()
+    drag=null
+    canvas.classList.remove('dragging')
+  }
   canvas.onpointerup = e => {
     if (drag && e.pointerId===drag.id && !drag.turned) {
       const u = pick(e)
@@ -380,12 +396,13 @@ export async function mountModel(holder: HTMLElement, layer: HTMLElement, cb: Ca
         fit()
       } else if (old.cut!==next.cut) {
         dirty = true
-        if (state.selected) targetTilt = state.cut ? 1.04 : .61
+        if (state.selected) targetTilt = state.cut ? 1.07 : .61
       }
       tint()
       request()
     },
     visible(value:boolean) {
+      if (active===value && width>1) return
       active = value
       if (active) resize()
     },

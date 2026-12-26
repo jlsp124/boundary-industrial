@@ -1,6 +1,6 @@
 import { units, unitHref, type Unit } from '../data/units'
 import type { PlanView } from '../data/finder'
-import { all, announce, one, setPressed, write } from './dom'
+import { all, announce, one, saveData, setPressed, write } from './dom'
 import { initDrawing } from './drawing'
 import type { Model, ModelState, CameraCommand } from './model'
 
@@ -24,15 +24,16 @@ export function initStudio(visit:Visit, hover:(id:string)=>void) {
   let state: ModelState = { matches:new Set(units.map(u=>u.id)), hot:'', cut:false, alone:false }
   let viewer: Model | undefined
   let mode: 'site'|'3d'|'floor' = 'site'
-  let prefer3d = true, failed = false, pending = false, near = false, gone = false
+  let prefer3d = !saveData, failed = false, pending = false, near = false, gone = false
+  let allowModel = !saveData
 
   function refresh() {
     const current = state.selected
     const live = !!viewer && mode==='3d'
     const visible = live ? '3d' : current ? 'floor' : 'site'
     stage.dataset.mode = visible
-    stage.classList.toggle('busy',pending)
-    stage.setAttribute('aria-busy',String(pending))
+    stage.classList.toggle('busy',pending && mode==='3d')
+    stage.setAttribute('aria-busy',String(pending && mode==='3d'))
     plan.hidden = !!current
     drawingButton.hidden = isolate.hidden = !current
     setPressed(sceneButton,live)
@@ -68,8 +69,13 @@ export function initStudio(visit:Visit, hover:(id:string)=>void) {
     announce('Preparing the 3D model.')
     refresh()
     try {
+      // Keep both the renderer download and its graphics context out of the 2D path.
+      const context = document.createElement('canvas').getContext('webgl2',{
+        alpha:true, antialias:false, powerPreference:'low-power',
+      })
+      if (!context) return fallback()
       const { mountModel } = await import('./model')
-      const model = await mountModel(holder,one('.pick-labels'),{
+      const model = await mountModel(context,holder,one('.pick-labels'),{
         hover,choose:u=>visit(unitHref(u)),lost:fallback,
       },state)
       if (gone) { model.dispose(); return }
@@ -85,7 +91,7 @@ export function initStudio(visit:Visit, hover:(id:string)=>void) {
   function select(u?:Unit, view?:PlanView) {
     const changed = state.selected!==u
     if (changed) state = { ...state,selected:u,alone:!!u,cut:!!u,hot:'' }
-    mode = u ? (view ? 'floor' : '3d') : (prefer3d ? '3d' : 'site')
+    mode = u ? (view || !allowModel ? 'floor' : '3d') : (prefer3d ? '3d' : 'site')
     if (mode!=='3d') message.hidden = true
     else if (failed) message.hidden = false
     drawing.select(u,view)
@@ -108,11 +114,12 @@ export function initStudio(visit:Visit, hover:(id:string)=>void) {
   addEventListener('pageshow',()=>viewer?.visible(mode==='3d' && near))
 
   sceneButton.onclick = () => {
-    prefer3d = true
+    allowModel = prefer3d = true
     failed = false
     if (state.selected) visit(unitHref(state.selected),'push',false)
     else select()
   }
+  planLink.addEventListener('click',()=>{ allowModel = true })
   plan.onclick = () => { prefer3d = false; select() }
   const toggle = (part:'cut'|'alone') => {
     state = {...state,[part]:!state[part]}
