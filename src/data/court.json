@@ -1,0 +1,38 @@
+{
+  "mode": "illustrative",
+  "featured": "A01",
+  "buildings": [
+    {
+      "id": "A", "frontCentreFt": [0, 85], "rotation": 0,
+      "depthFt": 90, "clearFt": 24,
+      "units": [
+        { "id": "A01", "widthFt": 54, "doorFt": [14,16], "mezzFt": [24,25], "status": "available" },
+        { "id": "A02", "widthFt": 42, "doorFt": [12,14], "mezzFt": [20,25], "status": "reserved" },
+        { "id": "A03", "widthFt": 48, "doorFt": [14,16], "mezzFt": [24,25], "status": "available" },
+        { "id": "A04", "widthFt": 40, "doorFt": [12,14], "mezzFt": [0,0], "status": "available" },
+        { "id": "A05", "widthFt": 56, "doorFt": [16,16], "mezzFt": [24,25], "status": "sold" },
+        { "id": "A06", "widthFt": 48, "doorFt": [14,16], "mezzFt": [20,25], "status": "available" },
+        { "id": "A07", "widthFt": 44, "doorFt": [12,14], "mezzFt": [20,25], "status": "reserved" },
+        { "id": "A08", "widthFt": 50, "doorFt": [14,16], "mezzFt": [24,25], "status": "available" },
+        { "id": "A09", "widthFt": 42, "doorFt": [12,14], "mezzFt": [0,0], "status": "available" },
+        { "id": "A10", "widthFt": 56, "doorFt": [16,16], "mezzFt": [20,25], "status": "available" }
+      ]
+    },
+    {
+      "id": "B", "frontCentreFt": [0, -85], "rotation": 180,
+      "depthFt": 100, "clearFt": 28,
+      "units": [
+        { "id": "B01", "widthFt": 60, "doorFt": [16,16], "mezzFt": [24,25], "status": "reserved" },
+        { "id": "B02", "widthFt": 48, "doorFt": [14,16], "mezzFt": [20,25], "status": "available" },
+        { "id": "B03", "widthFt": 40, "doorFt": [12,14], "mezzFt": [0,0], "status": "available" },
+        { "id": "B04", "widthFt": 48, "doorFt": [14,16], "mezzFt": [20,25], "status": "sold" },
+        { "id": "B05", "widthFt": 44, "doorFt": [12,14], "mezzFt": [20,25], "status": "available" },
+        { "id": "B06", "widthFt": 52, "doorFt": [16,16], "mezzFt": [24,25], "status": "available" },
+        { "id": "B07", "widthFt": 40, "doorFt": [12,14], "mezzFt": [20,25], "status": "available" },
+        { "id": "B08", "widthFt": 50, "doorFt": [14,16], "mezzFt": [24,25], "status": "reserved" },
+        { "id": "B09", "widthFt": 48, "doorFt": [16,16], "mezzFt": [0,0], "status": "available" },
+        { "id": "B10", "widthFt": 50, "doorFt": [16,16], "mezzFt": [24,25], "status": "available" }
+      ]
+    }
+  ]
+}
