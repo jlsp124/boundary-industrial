@@ -75,5 +75,5 @@ section[id], footer[id], main[id] { scroll-margin-top: var(--bar); }
   :root { --bar: 72px; --gutter: clamp(18px,5.4vw,32px); --section: 68px; }
 }
 @media(prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; animation-iteration-count: 1 !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }

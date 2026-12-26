@@ -10,15 +10,20 @@ const stops = [
 ]
 const markers = ['junction','airport','downtown','hwy16','hwy97'] as const
 const short = ['Junction','Highways','Airport','City']
+const pinLabels = {
+  junction: 'Boundary Rd & Gunn Rd',
+  airport: 'Prince George Airport · YXS',
+  downtown: 'Prince George Downtown',
+}
 ---
 <section class="location" id="location" aria-labelledby="location-title">
   <div class="location-copy">
-    <div class="micro overline">Prince George, BC</div>
     <h2 class="heading" id="location-title">Boundary Road</h2>
-    <p class="copy">The junction with Gunn Road is east of the Fraser River and north of Prince George Airport.</p>
+    <p class="copy">In Prince George, the junction with Gunn Road lies east of the Fraser River and north of the airport.</p>
     <div class="stops" role="group" aria-label="Explore the area">
       {stops.map((s,i)=>
         <div class="stop">
+          <noscript><p>{s.title}</p></noscript>
           <button type="button" data-focus={s.id} aria-expanded={i===0?'true':'false'} aria-controls={'place-'+s.id}>
             <span class="place-name">{s.title}</span><span class="place-short">{short[i]}</span><Icon name="up-right" size={17}/>
           </button>
@@ -38,9 +43,9 @@ const short = ['Junction','Highways','Airport','City']
             const p=map.points[key]
             const road=key.startsWith('hwy')
             return (
-              <button type="button" data-pin={key} class:list={['map-pin',{'route-shield':road}]} data-x={p.x} data-y={p.y} aria-label={'Focus on '+p.title}>
+              <button type="button" data-pin={key} class:list={['map-pin',{'route-shield':road}]} data-x={p.x} data-y={p.y} aria-label={'Focus on '+(key in pinLabels ? pinLabels[key as keyof typeof pinLabels] : p.title)}>
                 {key==='junction' && <><i></i><span>Boundary Rd<br/>&amp; Gunn Rd</span></>}
-                {key==='downtown' && <><i></i><span>Prince George<small>Downtown</small></span></>}
+                {key==='downtown' && <><i></i><span>Prince George <small>Downtown</small></span></>}
                 {key==='airport' && <>
                   <svg aria-hidden="true" viewBox="0 0 30 30" width="30" height="30"><circle r="14.5" cx="15" cy="15" fill="currentColor" /><path d="M0-10Q2-9 1.4-3L9 2V4L1.3 2L1 6L3 8V9L0 8L-3 9V8L-1 6L-1.3 2L-9 4V2L-1.4-3Q-2-9 0-10" transform="translate(15 15) rotate(32)" fill="white"/></svg>
                   <span>Prince George<br/>Airport · YXS</span></>}

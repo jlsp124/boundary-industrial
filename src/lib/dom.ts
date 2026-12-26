@@ -18,23 +18,10 @@ export const clamp = (n: number, a = 0, b = 1) => Math.min(b, Math.max(a, n))
 export const ramp = (value: number, start: number, end: number) => clamp((value-start)/(end-start))
 export const smooth = (t: number) => t*t*(3-2*t)
 
-export function goTo(target: HTMLElement, smooth = true) {
-  target.scrollIntoView({behavior: !motion.matches && smooth ? 'smooth' : 'instant', block: 'start'})
-}
-
 export function announce(text: string) {
   write('#announcement', text)
 }
 
 export function setPressed(button: HTMLElement, state: boolean) {
   button.setAttribute('aria-pressed', String(state))
-}
-
-export function toggleDialog(dialog: HTMLDialogElement, open: boolean) {
-  if (dialog.open === open) return
-  if (open) {
-    dialog.showModal()
-  } else {
-    dialog.close()
-  }
 }

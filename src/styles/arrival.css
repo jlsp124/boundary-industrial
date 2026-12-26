@@ -78,7 +78,7 @@
 }
 @media (max-aspect-ratio: 3/4) {
   .cover-type { mask-image: var(--tall-matte); }
-  .cover-type h1 { top: clamp(20%,calc(54.6% - 47.3vw),33.4%); font-size: 18vw; }
+  .cover-type h1 { top: clamp(22.9%,calc(50% - 36vw),33.6%); font-size: 18vw; }
 }
 @media (max-width: 760px) {
   .mast { font-size: 16px; }
@@ -92,6 +92,11 @@
   .descend span { display: none; }
   .ts-button { justify-self: start; min-height: 55px; }
   .film-shade { background: linear-gradient(0deg,#0a1215cf,transparent 38%); }
+}
+@media (max-width: 358px) {
+  .mast, .property { font-size: 14px; }
+  .nav-end { gap: 8px; }
+  .enquire .icon { display: none; }
 }
 @media (max-height: 600px) and (orientation: landscape) {
   :root { --bar: 56px; --gutter: 21px; }

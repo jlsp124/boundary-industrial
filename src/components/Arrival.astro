@@ -17,7 +17,7 @@ const [smallest, largest] = range('total')
       <div class="film-shade"></div>
       <div class="arrival-caption">
         <p class="notice">Independent architectural concept</p>
-        <a class="descend" href="#development" aria-label="Discover the development">
+        <a class="descend" href="#development" aria-label="Scroll to explore the development">
           <svg viewBox="0 0 24 36" width="21" height="32" stroke="currentColor" fill="none" stroke-width="1.25" aria-hidden="true"><path d="M12 1v32M2 23l10 10 10-10"/></svg>
           <span>Scroll to explore</span>
         </a>
@@ -44,14 +44,14 @@ const [smallest, largest] = range('total')
       <div class="reel"><div></div></div>
     </div>
 
-    <div class="overlook">
+    <section class="overlook" aria-labelledby="court-title">
       <picture>
         <source media="(max-aspect-ratio: 3/4)" srcset={set('court-tall',[560,820,1080])} sizes="max(100vw,47.62svh)" />
         <img class="vista court-image" src={path+'court-1360.webp'} srcset={set('court',[1360,1920])} sizes="max(100vw,160svh)" alt="Aerial concept with two rows of units facing a central court, parking and landscaped islands." width="1360" height="850" loading="lazy" />
       </picture>
       <div class="court-shade"></div>
       <div class="scene-text">
-        <h2>Inside the court</h2>
+        <h2 id="court-title">Inside the court</h2>
         <p>Two buildings face a shared drive. This {number(totalArea)} sq ft concept brings together {units.length} units, each with its own entrance and loading door. Sizes range from {number(smallest)} to {number(largest)} sq ft including mezzanines.</p>
       </div>
       <div class="roof-links">
@@ -61,7 +61,7 @@ const [smallest, largest] = range('total')
           </a>
         )}
       </div>
-    </div>
+    </section>
   </div>
   <div id="development" class="station" tabindex="-1" aria-label="The development" role="group"></div>
 </section>

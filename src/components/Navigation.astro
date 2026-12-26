@@ -6,9 +6,10 @@ const links = [
 ---
 <a class="skip" href="#units">Skip to unit finder</a>
 <header class="mast" id="mast">
-  <a class="brand" href="#top" aria-label="Boundary home">
+  <a class="brand" href="#top">
     <span class="identity">Boundary</span>
-    <span class="property">Industrial condominiums<span>Prince George, BC</span></span>
+    <span class="property">Industrial condominiums <span>Prince George, BC</span></span>
+    <span class="sr-only">Home</span>
   </a>
   <nav class="navigation" aria-label="Primary">
     {links.map(([label, href]) => <a href={href}>{label}</a>)}

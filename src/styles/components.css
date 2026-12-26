@@ -1,5 +1,4 @@
 .frame { padding-inline: var(--gutter); }
-.overline { display: inline-flex; align-items: center; gap: 12px; }
 .heading { font: 485 clamp(43px,5.35vw,110px)/1.03 var(--display); letter-spacing: -.043em; text-wrap: balance; }
 .copy { font: 425 clamp(17px,1.27vw,23px)/1.52 var(--sans); letter-spacing: -.009em; text-wrap: pretty; }
 .text-link, .square { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; font-size: 14px; font-weight: 560; letter-spacing: -.025em; }

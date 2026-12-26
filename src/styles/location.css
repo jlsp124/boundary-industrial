@@ -5,7 +5,7 @@
   color: var(--paper);
 }
 .location-copy { padding: clamp(59px,5.2vw,126px) var(--gutter); align-self: center; }
-.location h2 { font-size: clamp(48px,5.1vw,106px); margin: 19px 0 25px; max-width: 6.5em; }
+.location h2 { font-size: clamp(48px,5.1vw,106px); margin: 0 0 25px; max-width: 6.5em; }
 .location .copy { color: #d0d9d2; max-width: 28em; }
 .stops { margin-top: clamp(29px,3.5vw,89px); border-top: 1px solid #ffffff45; }
 .stop { border-bottom: 1px solid #ffffff45; }
@@ -82,7 +82,7 @@
   .location { display: grid; grid-template-columns: 1fr; position: relative; padding-top: 32px; }
   .location-copy, .atlas { display: contents; }
   .location-copy > * { margin-inline: var(--gutter); }
-  .location-copy > .overline { order: 1; }
+  .atlas { background: transparent; }
   .location h2 { order: 2; max-width: 100%; margin: 14px var(--gutter) 24px; font-size: clamp(40px,7vw,63px); }
   .location-copy .copy { display: none; }
   .stops { order: 4; display: grid; grid-template-columns: repeat(4,auto); justify-content: space-between; margin: 12px var(--gutter) 15px; border: none; }
@@ -97,17 +97,19 @@
   .place-short { display: inline; }
   .stop p { grid-column: 1/-1; grid-row: 2; margin: 18px 0 0; font-size: 16px; min-height: 5.92em; }
   .map { order: 3; min-height: 0; height: clamp(330px,45svh,520px); color: var(--ink); }
-  .map-credit { order: 5; color: #c4d0ca; }
+  .map-credit { order: 5; color: #c4d0ca; background: #1b2a27; padding: 8px var(--gutter) 28px; }
   .map-pin[data-pin="downtown"] span { font-size: 20px; }
   .map-pin small { font-size: 12px; }
   .map-pin[data-pin="junction"] span { font-size: 12px; padding: 8px 10px; }
 
   .map-north { right: 15px; top: 17px; }
   .map-controls { right: 14px; bottom: 13px; }
-  .map-credit { padding: 8px var(--gutter) 28px; }
 }
 .map { container: map / inline-size; }
 @container map (max-width:539px) {
   .map-pin[data-pin="junction"]::after { height: 30px; }
 }
-.location-copy > .overline { font: 460 clamp(16px,1.22vw,24px)/1.38 var(--sans); }
+@container map (max-width:360px) {
+  .map-north { top: 11px; gap: 3px; }
+  .map-pin[data-pin="junction"] span { padding: 7px 8px; }
+}
