@@ -59,10 +59,11 @@ export function resolveCourt(input: Development) {
       requireField(Object.hasOwn(statusLabels, bay.status), id + ' availability')
       const [mezzWidth, mezzDepth] = mezzFt
       const [doorWidth, doorHeight] = doorFt
-      const doorX = width - 6 - doorWidth / 2
+      // Leave room for the glazed entrance, the downstand and both bollards.
+      const doorX = Math.max(25.5, width - 6 - doorWidth) + doorWidth / 2
       const mezzanine = mezzWidth * mezzDepth
       requireField([depth, width, clear, doorWidth, doorHeight].every(n => Number.isFinite(n) && n > 0)
-        && doorFt.length === 2 && doorHeight < clear && doorX - doorWidth / 2 >= 20, id + ' door')
+        && doorFt.length === 2 && doorHeight < clear && doorX + doorWidth / 2 <= width - 2.5, id + ' door')
       requireField(mezzFt.length === 2 && mezzFt.every(n => Number.isFinite(n) && n >= 0)
         && Boolean(mezzWidth) === Boolean(mezzDepth) && mezzDepth + 22 <= depth
         && mezzWidth <= doorX - doorWidth / 2, id + ' mezzanine')

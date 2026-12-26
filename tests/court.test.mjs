@@ -19,7 +19,7 @@ test('the two illustrative rows reconcile independently of the plans', () => {
 })
 
 test('ID, status, clearance and stair conflicts stop asset generation', () => {
-  for (const change of [{id: 'A02'}, {status: 'pending'}, {doorFt: [14, 30]},
+  for (const change of [{id: 'A02'}, {widthFt: 39}, {status: 'pending'}, {doorFt: [14, 30]},
     {mezzFt: [0, 2]}, {mezzFt: [45, 25]}, {mezzFt: [24, 80]}]) {
     const trial = structuredClone(source)
     Object.assign(trial.buildings[0].units[0], change)
