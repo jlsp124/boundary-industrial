@@ -93,6 +93,10 @@ def services(p):
         for s in (-1,1):
             b('Steel',x+s*2,88,22.2,.18,.25,3.74)
         p.pipe('Galvanized',(x,88,20),(x,88,26.84),.47,11)
+
+
+def floor_markings(p):
+    b = p.box
     for x in (32.45,49.6):
         b('Safety',x,17.1,.015,.29,33.5,.015)
         b('Stripe',x+.32,17.1,.017,.061,33.5,.015)
@@ -318,7 +322,7 @@ def project(p):
             b('Mill',42.985,y+i*3.4,1.99,.065,.18,2.91)
 
 
-def joinery():
+def joinery(vacant=False):
     assert U.width==54 and U.depth==90, 'Fit-out is specific to the original study bay'
     material('Mill','304745',.39,.44)
     material('Ochre','f05b19',.37,.32,coat=.3)
@@ -331,8 +335,11 @@ def joinery():
     material('Luminaire','fff6df',.33,emission=9.71)
     material('Panel','2d4d5e',.27,.27,emission=.47)
     parent = bpy.data.objects['Unit_'+U.id]
-    for name, build in [('Services',services),('Loft',office),('CNC',router),
-                        ('Receiving',racks),('Assembly',project)]:
+    layers = [('Services',services)]
+    if not vacant:
+        layers.extend([('Markings',floor_markings),('Loft',office),('CNC',router),
+                       ('Receiving',racks),('Assembly',project)])
+    for name, build in layers:
         p = Part(name,ROOM,parent)
         build(p)
         p.finish(.021)

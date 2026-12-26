@@ -61,6 +61,9 @@ def vehicle(name,kind,paint,location,yaw):
     front = nose+(3.24 if van else 5.28)
     back = l/2-(5.33 if truck else .48)
     parent = group(name, 'Vehicles',location, yaw)
+    if truck and not WEB and name.startswith('Service'):
+        from pickup import pickup
+        return pickup(parent,name,paint)
     p = Part('Carriage '+name,'Vehicles',parent)
     box = p.box
     box('Rubber',0,0,1.325,w-.71,l-.94,.84)

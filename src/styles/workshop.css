@@ -8,13 +8,50 @@
   background: var(--paper);
 }
 .workshop .heading { grid-area: title; max-width: 8.6em; font-size: clamp(46px,5vw,116px); margin-top: .12em; line-height: 1.03; }
-.shop-views { grid-area: views; display: grid; overflow: hidden; min-height: 100%; position: relative; background: #e2e0db; aspect-ratio: 1.44; width: 100%; }
-.shop-views img {
-  position: absolute; width: 100%; height: 100%; object-fit: cover;
-  transition: opacity .62s var(--ease), scale .92s var(--ease);
+.shop-comparison { grid-area: views; display: flex; flex-direction: column; min-width: 0; }
+.shop-views {
+  position: relative; overflow: hidden; width: 100%; aspect-ratio: 1.44; flex-grow: 1;
+  background: #e2e0db; user-select: none;
 }
-.shop-views img[aria-hidden="true"] { opacity: 0; scale: 1.026; }
-.shop-views img[aria-hidden="false"] { z-index: 1; }
+.shop-views.ready { cursor: ew-resize; touch-action: pan-y pinch-zoom; }
+.shop-angle, .shop-angle img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.shop-angle { transition: opacity .53s var(--ease),scale .85s var(--ease); }
+.shop-angle[aria-hidden=true] { opacity: 0; scale: 1.02; }
+.shop-angle[aria-hidden=false] { z-index: 1; }
+.shop-angle .fitted { z-index: 1; clip-path: inset(0 calc(100% - var(--fit, 100%)) 0 0); }
+.shop-views.split::after {
+  content: ''; position: absolute; z-index: 3; left: var(--fit); inset-block: 0;
+  width: 2px; background: white; box-shadow: 0 0 5px #18242370; pointer-events: none;
+}
+.shop-reveal {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  padding-top: 4px; font: 500 clamp(14px,1.08vw,21px)/1.24 var(--sans);
+}
+.shop-reveal button { min-height: 44px; justify-self: start; }
+.shop-reveal button:last-child { justify-self: end; }
+.shop-reveal span { font-weight: 440; font-size: .94em; color: var(--soft); }
+.shop-reveal button[aria-pressed=true] { text-decoration: underline; text-underline-offset: 5px; }
+.shop-reveal button:hover { color: var(--ember); }
+.shop-grip {
+  position: absolute; top: 50%; left: clamp(24px,var(--fit),100% - 24px); translate: -50% -50%;
+  width: 48px; height: 48px; background: var(--white); color: var(--ink);
+  pointer-events: none; z-index: 4; display: none; place-items: center;
+  box-shadow: 0 1px 7px #18242326; transition: color .23s,background-color .23s;
+}
+.shop-views.ready .shop-grip { display: grid; }
+.shop-views.ready:is(:hover,:focus-within) .shop-grip { background: var(--ink); color: white; }
+/* The native thumb follows the line from the first to the last image pixel. */
+#fit-out {
+  position: absolute; z-index: 5; inset: 0 auto 0 -24px;
+  margin: 0; width: calc(100% + 48px); height: 100%; cursor: ew-resize;
+  appearance: none; opacity: 0; touch-action: pan-y pinch-zoom;
+}
+#fit-out::-webkit-slider-thumb { appearance: none; width: 48px; height: 48px; }
+#fit-out::-moz-range-thumb { border: 0; width: 48px; height: 48px; }
+#fit-out:focus-visible + .shop-grip { box-shadow: inset 0 0 0 3px #1267cb, inset 0 0 0 5px white; }
+#fit-out:disabled { pointer-events: none; }
+@media (any-pointer: coarse) { #fit-out { pointer-events: none; } }
+@media (forced-colors: active) { #fit-out:focus-visible + .shop-grip { outline: 3px solid Highlight; outline-offset: -4px; } }
 .shop-text { grid-area: copy; margin-top: clamp(20px,2.15vw,48px); max-width: 28vw; }
 .shop-text .small { margin-block: 1.2em; max-width: 32em; color: var(--soft); }
 .line-link { display: inline-flex; min-height: 44px; align-items: center; gap: .8em; font: 575 clamp(16px,1.19vw,22px)/1.4 var(--sans); letter-spacing: -.018em; }
@@ -37,14 +74,18 @@
     grid-template-areas: 'title' 'views' 'choose' 'copy'; padding-block: 48px;
   }
   .workshop .heading { font-size: clamp(42px,9vw,62px); max-width: 11em; margin: 0 0 26px; }
-  .shop-views { aspect-ratio: 1.24; }
+  .shop-views { aspect-ratio: 1.28; }
+  .shop-reveal { padding-top: 0; }
+  .shop-grip { height: 42px; width: 42px; left: clamp(21px,var(--fit),100% - 21px); }
+  .shop-grip svg { width: 22px; }
   .shop-text { max-width: 34em; margin-top: 24px; }
-  .shop-angles { padding: 17px 0 0; justify-content: start; gap: 24px; }
+  .shop-angles { padding: 10px 0 0; justify-content: start; gap: 24px; }
   .shop-angles button { display: flex; align-items: center; gap: 10px; min-height: 44px; }
   .shop-thumb { width: 55px; }
   .shop-text .small { margin-block: 12px; }
 }
 @media(max-width: 360px) {
   .shop-angles { gap: 16px; }
+  .shop-reveal { font-size: 13px; }
   .shop-thumb { width: 45px; }
 }

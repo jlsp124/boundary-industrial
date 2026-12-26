@@ -4,26 +4,50 @@ import DeferredMedia from './DeferredMedia.astro'
 import { area, featured as unit, unitHref } from '../data/units'
 
 const path = import.meta.env.BASE_URL + 'views/'
+const sources = (name:string) => [760,1180,1728].map(w=>path+name+'-'+w+'.webp '+w+'w').join(', ')
 const views = [
-  { name: 'joinery', title: 'Shop floor', alt: 'A clear aisle leads from the open loading door past a timber rack and cutting table. Stairs lead to an office overlooking the shop.' },
-  { name: 'landing', title: 'Mezzanine', alt: 'Looking down from the mezzanine towards the cutting table, assembly benches and timber storage along the far wall.' },
+  { name:'joinery', title:'Shop floor', empty:'vacant',
+    alt:'A clear aisle leads from the loading door past a timber rack and cutting table. Stairs lead to an office overlooking the shop.',
+    shell:'Looking across the empty unit towards the open loading door, with the mezzanine and stairs to the right.' },
+  { name:'landing', title:'Mezzanine', empty:'loft',
+    alt:'Looking down from the mezzanine towards the cutting table, assembly benches and timber storage along the far wall.',
+    shell:'View from the open mezzanine over the full depth of the floor to the back wall.' },
 ]
 ---
 <section class="workshop frame" id="workshop" aria-labelledby="workshop-title">
   <h2 class="heading" id="workshop-title">A joinery shop in&nbsp;{unit.id}</h2>
-  <div class="shop-views" id="shop-views">
-    <DeferredMedia>
-      {views.map(({name,alt},i) =>
-        <img src={path+name+'-1180.webp'}
-          srcset={[760,1180,1728].map(w=>path+name+'-'+w+'.webp '+w+'w').join(', ')}
-          sizes="(max-width: 850px) 90vw, 55vw" width="1728" height="1200"
-          loading="lazy" decoding="async" alt={alt} aria-hidden={i>0?'true':'false'} />
+  <figure class="shop-comparison">
+    <div class="shop-views" id="shop-views">
+      {views.map(({name,empty,alt,shell},i) =>
+        <div class="shop-angle" aria-hidden={i>0?'true':'false'}>
+          <DeferredMedia>
+            <img class="fitted" src={path+name+'-1180.webp'} srcset={sources(name)}
+              sizes="(max-width: 850px) 90vw, 55vw" width="1728" height="1200"
+              loading="lazy" decoding="async" alt={alt} draggable="false" />
+          </DeferredMedia>
+          <template data-media>
+            <img class="vacant" src={path+empty+'-1180.webp'} srcset={sources(empty)}
+              sizes="(max-width: 850px) 90vw, 55vw" width="1728" height="1200"
+              loading="lazy" decoding="async" alt={shell} aria-hidden="true" draggable="false" />
+          </template>
+        </div>
       )}
-    </DeferredMedia>
-  </div>
+      <input type="range" id="fit-out" min="0" max="100" step="1" value="100"
+        aria-label="Compare the empty unit and joinery shop" aria-controls="shop-views"
+        aria-valuetext="Joinery shop" hidden />
+      <span class="shop-grip" aria-hidden="true">
+        <svg width="27" height="16" viewBox="0 0 27 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 2 3 8l6 6M18 2l6 6-6 6M3 8H24"/></svg>
+      </span>
+    </div>
+    <figcaption class="shop-reveal" hidden>
+      <button type="button" data-show="100" aria-controls="shop-views">Joinery shop</button>
+      <span>Drag to compare</span>
+      <button type="button" data-show="0" aria-controls="shop-views">Empty unit</button>
+    </figcaption>
+  </figure>
   <div class="shop-text">
-    <p class="copy">Timber comes in through the {unit.doorWidth}&nbsp;ft loading door and goes straight to the racks. In this example, a {area(unit.mezzanine)} office sits above the entrance, leaving {area(unit.ground)} on the ground floor.</p>
-    <p class="small">Before fitting out a shop, confirm permitted uses, electrical service and dust collection requirements.</p>
+    <p class="copy">Here, the office sits on a {area(unit.mezzanine)} mezzanine. Timber storage, cutting and assembly share the {area(unit.ground)} ground floor.</p>
+    <p class="small">Check permitted uses, power supply and dust collection requirements before fitting out a shop.</p>
     <a href={unitHref(unit)+'/plan'} class="line-link">View the {unit.id} floor plan <Icon name="arrow" size={20} /></a>
   </div>
   <div class="shop-angles" role="group" aria-label="Choose a workshop view" hidden>

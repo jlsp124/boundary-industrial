@@ -23,6 +23,7 @@ def arguments():
     parser.add_argument('--mask',action='store_true')
     parser.add_argument('--open-door', action='store_true')
     parser.add_argument('--workshop', action='store_true')
+    parser.add_argument('--vacant', action='store_true', help='Show the workshop shell without the joinery fit-out')
     parser.add_argument('--sunset', action='store_true')
     parser.add_argument('--evening', action='store_true')
     parser.add_argument('--views', nargs='*', choices=VIEWS, default=[])
@@ -38,6 +39,8 @@ def arguments():
 
 def main():
     args = arguments()
+    if args.vacant and not args.workshop:
+        raise ValueError('--vacant requires --workshop')
     if sys.platform == 'win32':
         # Leave interactive work responsive during long CPU renders.
         import ctypes
@@ -68,7 +71,7 @@ def main():
                  args.pass_name if args.mask else None)
     if args.workshop:
         from workshop import joinery
-        joinery()
+        joinery(args.vacant)
     if args.evening:
         from evening import close_up
         close_up(scene)
