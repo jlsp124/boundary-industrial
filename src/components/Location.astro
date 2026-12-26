@@ -1,0 +1,66 @@
+---
+import Icon from './Icon.astro'
+import map from '../data/prince-george.json'
+const paths = Object.entries(map.paths)
+const stops = [
+  { id:'junction',title:'Boundary & Gunn',note:'The marker shows the road junction. The concept illustrates a possible layout nearby. Site limits and entrances remain unconfirmed.' },
+  { id:'roads',title:'Highways 16 and 97',note:'Boundary Road connects the two corridors. Highway 16 runs east–west through Prince George. Highway 97 carries north–south traffic.' },
+  { id:'airport',title:'Prince George Airport',note:'The airport (YXS) lies south of the junction. Check collection and delivery arrangements with your carrier. No direct airside access is assumed.' },
+  { id:'downtown',title:'Prince George',note:'Across the Fraser River, downtown sits northwest of the junction. The BCR and Danson industrial areas lie along Highway 97.' },
+]
+const markers = ['junction','airport','downtown','hwy16','hwy97'] as const
+const short = ['Junction','Highways','Airport','City']
+---
+<section class="location" id="location" aria-labelledby="location-title">
+  <div class="location-copy">
+    <div class="micro overline">Prince George, BC</div>
+    <h2 class="heading" id="location-title">Boundary Road</h2>
+    <p class="copy">The junction with Gunn Road is east of the Fraser River and north of Prince George Airport.</p>
+    <div class="stops" role="group" aria-label="Explore the area">
+      {stops.map((s,i)=>
+        <div class="stop">
+          <button type="button" data-focus={s.id} aria-expanded={i===0?'true':'false'} aria-controls={'place-'+s.id}>
+            <span class="place-name">{s.title}</span><span class="place-short">{short[i]}</span><Icon name="up-right" size={17}/>
+          </button>
+          <p id={'place-'+s.id}>{s.note}</p>
+        </div>
+      )}
+    </div>
+  </div>
+  <div class="atlas">
+    <div class="map" data-place="junction" id="region" role="group" aria-label="Regional map, north at top">
+      <div class="map-area" tabindex="0" aria-label="Pan the map with the arrow keys" role="group">
+        <svg viewBox={'0 0 '+map.width+' '+map.height} class="map-paper" width={map.width} height={map.height} aria-hidden="true" data-metres={map.metresPerUnit}>
+          {paths.map(([key,d])=><path data-layer={key} d={d} fill-rule="evenodd" vector-effect="non-scaling-stroke" />)}
+        </svg>
+        <div class="map-markers">
+          {markers.map(key=>{
+            const p=map.points[key]
+            const road=key.startsWith('hwy')
+            return (
+              <button type="button" data-pin={key} class:list={['map-pin',{'route-shield':road}]} data-x={p.x} data-y={p.y} aria-label={'Focus on '+p.title}>
+                {key==='junction' && <><i></i><span>Boundary Rd<br/>&amp; Gunn Rd</span></>}
+                {key==='downtown' && <><i></i><span>Prince George<small>Downtown</small></span></>}
+                {key==='airport' && <>
+                  <svg aria-hidden="true" viewBox="0 0 30 30" width="30" height="30"><circle r="14.5" cx="15" cy="15" fill="currentColor" /><path d="M0-10Q2-9 1.4-3L9 2V4L1.3 2L1 6L3 8V9L0 8L-3 9V8L-1 6L-1.3 2L-9 4V2L-1.4-3Q-2-9 0-10" transform="translate(15 15) rotate(32)" fill="white"/></svg>
+                  <span>Prince George<br/>Airport · YXS</span></>}
+                {road && <span>{key.slice(-2)}</span>}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+      <div class="map-north micro" aria-label="North">
+        <svg aria-hidden="true" width="17" height="23" viewBox="0 0 18 24"><path fill="currentColor" d="M9 0 1 23l8-6 8 6z"/></svg>N
+      </div>
+      <div class="scale-bar micro"><span></span></div>
+      <div class="map-controls" role="group" aria-label="Map zoom">
+        <button type="button" class="square" data-map="in" aria-label="Zoom map in"><Icon name="plus" size={18}/></button>
+        <button type="button" class="square" data-map="out" aria-label="Zoom map out"><Icon name="minus" size={18}/></button>
+        <button type="button" class="square" data-map="home" aria-label="Reset map"><Icon name="reset" size={18}/></button>
+      </div>
+    </div>
+    <p class="map-credit">Contains information licensed under the <a href={map.licence}>Open Government License – City of Prince George</a>. Runways from <a href="https://ourairports.com/data/">OurAirports</a>. For regional orientation only.</p>
+    <noscript><p>Boundary Road connects Highway 16 and Highway 97 east of the Fraser River. Prince George Airport is south of Boundary Road and Gunn Road.</p></noscript>
+  </div>
+</section>
