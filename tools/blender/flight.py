@@ -1,53 +1,11 @@
 """Two camera paths through the same model. Coordinates are in drawing feet."""
 import json
-import math
 import bpy
 from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 from fabric import FT, WORK, UNITS
-from studio import VIEWS, aim, expose
-
-# Each key is (progress, eye, look at, lens in mm, lens shift).
-WIDE = [
-    (0, *VIEWS['arrival']),
-    (.15, (-295,-20,17), (-159,138,19), 41, .028),
-    (.3, (-279,-32,36), (-133,115,16), 37.5, .019),
-    (.46, (-293,-62,89), (-93,87,9), 35, .022),
-    (.62, (-345,-119,168),(-51,42,7),31.5,.014),
-    (.8, (-436,-266,310),(-15,15,4),30.5,.003),
-    (1, (-518,-467,463), (0,4,4),32,0),
-]
-
-TALL = [
-    (0, *VIEWS['walk']),
-    (.15,(-260,-32,14),(-208,87,16),64,.016),
-    (.3,(-253,-38,36),(-196,91,16),53,.01),
-    (.46,(-293,-56,85),(-156,81,9),42,0),
-    (.62,(-368,-62,166),(-99,49,7),34,.015),
-    (.8,(-518,-93,280),(-53,9,4),31.5,0),
-    (1,(-686,-115,530),(-24,0,0),37,.01),
-]
-
-
-def hermite(a, b, c, d, t):
-    """Nonuniform cubic interpolation, flat velocity only at the two ends."""
-    start = b[1]
-    end = c[1]
-    start_v = (end-a[1])/(c[0]-a[0]) if a!=b else 0
-    end_v = (d[1]-start)/(d[0]-b[0]) if c!=d else 0
-    width = c[0]-b[0]
-    u = (t-b[0])/width
-    return ((1-3*u*u+2*u**3)*start+(3*u*u-2*u**3)*end+
-            (u-2*u*u+u**3)*width*start_v+(u**3-u*u)*width*end_v)
-
-
-def pose(keys, t):
-    cells = [(k,*p,*target,lens,shift) for k,p,target,lens,shift in keys]
-    i = next(i for i in range(len(cells)-1) if t<=cells[i+1][0])
-    section = [cells[max(0,min(len(keys)-1,i+j))] for j in (-1,0,1,2)]
-    values = [hermite(*[(key[0],key[j]) for key in section],t) for j in range(1,9)]
-    return values[:3],values[3:6],values[6],values[7]
-
+from studio import aim, expose
+from lens import WIDE, TALL, pose
 
 def projections(scene):
     out = {}
