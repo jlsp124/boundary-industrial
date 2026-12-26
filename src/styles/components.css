@@ -34,8 +34,12 @@ html:has(dialog[open]) { overflow: hidden; }
   transition: opacity .25s,transform .35s var(--ease),overlay .25s allow-discrete,display .25s allow-discrete;
 }
 .modal[open] { opacity: 1; transform: none; }
-.modal::backdrop { background: #101718ab; }
-@starting-style { .modal[open] { opacity: 0; transform: translateY(22px); } }
+.modal::backdrop { background: #10171800; transition: background-color .23s, display .25s allow-discrete, overlay .25s allow-discrete; }
+.modal[open]::backdrop { background: #101718ab; }
+@starting-style {
+  .modal[open] { opacity: 0; transform: translateY(22px); }
+  .modal[open]::backdrop { background: #10171800; }
+}
 .modal-head, .modal-end { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .modal-head h2 { font: 545 clamp(30px,3.2vw,52px)/1.1 var(--display); letter-spacing: -.052em; }
 .modal-head .square { margin-right: -7px; }

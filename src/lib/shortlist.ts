@@ -6,18 +6,30 @@ import type { Visit } from './studio'
 export async function share(link:string, root:HTMLElement) {
   const panel = one('.share-box',root)
   const field = one<HTMLInputElement>('input',panel)
-  const url = new URL(link,location.href).href
+  const url = new URL(location.pathname+link,location.origin).href
   field.value = url
   field.hidden = true
+  write('span','Copying link…',panel)
   panel.hidden = false
-  try {
-    await navigator.clipboard.writeText(url)
-    write('span','Link copied.',panel)
-  } catch {
+  const active = () => !panel.hidden && field.value===url && !!panel.getClientRects().length
+  function manual() {
+    if (!active()) return
     write('span','Select and copy this link.',panel)
     field.hidden = false
-    field.focus()
-    field.select()
+    if (root.contains(document.activeElement)) {
+      field.focus()
+      field.select()
+    }
+  }
+  // Leave a selectable URL even if a permission prompt is never answered.
+  const timer = window.setTimeout(manual,450)
+  try {
+    await navigator.clipboard.writeText(url)
+    if (active() && field.hidden) write('span','Link copied.',panel)
+  } catch {
+    if (field.hidden) manual()
+  } finally {
+    clearTimeout(timer)
   }
 }
 
