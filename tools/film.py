@@ -5,7 +5,9 @@ from pathlib import Path
 
 import imageio_ffmpeg
 from PIL import Image
-from plates import ASSETS, STUDIO, finish
+from plates import ROOT, STUDIO, finish
+
+FILMS = ROOT / 'src' / 'assets' / 'film'
 
 
 def encode(folder, output, count, quality, key_interval):
@@ -44,8 +46,8 @@ if __name__ == '__main__':
     parser.add_argument('--source',type=Path)
     parser.add_argument('--out',type=Path)
     parser.add_argument('--frames',type=int,default=145)
-    parser.add_argument('--crf',type=int,default=21)
-    parser.add_argument('--interval',type=int,default=5)
+    parser.add_argument('--crf',type=int,default=24)
+    parser.add_argument('--interval',type=int,default=8)
     args = parser.parse_args()
-    encode(args.source or STUDIO/('film-'+args.path), args.out or ASSETS/('rise-'+args.path+'.mp4'),
+    encode(args.source or STUDIO/('film-'+args.path), args.out or FILMS/('rise-'+args.path+'.mp4'),
            args.frames, args.crf, args.interval)

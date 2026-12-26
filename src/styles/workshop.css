@@ -23,7 +23,8 @@
 .line-link:hover svg { transform: translateX(5px); }
 .shop-angles { grid-area: choose; align-self: end; display: flex; gap: clamp(14px,1.2vw,28px); padding-top: clamp(29px,3vw,72px); }
 .shop-angles button { display: grid; gap: 11px; justify-items: start; font: 490 clamp(14px,1.02vw,23px)/1.2 var(--sans); }
-.shop-angles img { width: clamp(94px,8.6vw,199px); height: auto; transition: opacity .25s; outline-offset: 3px; }
+.shop-thumb { display: block; width: clamp(94px,8.6vw,199px); aspect-ratio: 240/167; }
+.shop-angles img { width: 100%; height: auto; transition: opacity .25s; outline-offset: 3px; }
 .shop-angles button[aria-pressed="true"] img { outline: 1.5px solid var(--ink); }
 .shop-angles button[aria-pressed="false"]:not(:hover) img { opacity: .72; }
 @media(min-width: 851px) and (max-width: 1150px) {
@@ -40,10 +41,10 @@
   .shop-text { max-width: 34em; margin-top: 24px; }
   .shop-angles { padding: 17px 0 0; justify-content: start; gap: 24px; }
   .shop-angles button { display: flex; align-items: center; gap: 10px; min-height: 44px; }
-  .shop-angles img { width: 55px; }
+  .shop-thumb { width: 55px; }
   .shop-text .small { margin-block: 12px; }
 }
 @media(max-width: 360px) {
   .shop-angles { gap: 16px; }
-  .shop-angles img { width: 45px; }
+  .shop-thumb { width: 45px; }
 }

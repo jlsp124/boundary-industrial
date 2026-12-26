@@ -25,3 +25,18 @@ export function announce(text: string) {
 export function setPressed(button: HTMLElement, state: boolean) {
   button.setAttribute('aria-pressed', String(state))
 }
+
+/** Start the image request a little before the visitor reaches its section. */
+export function prepareMedia(container: HTMLElement, trigger = container) {
+  const templates = all<HTMLTemplateElement>('template[data-media]',container)
+  const observer = new IntersectionObserver(entries=>{
+    if (entries.some(e=>e.isIntersecting)) mount()
+  },{rootMargin:'650px 0px'})
+  function mount() {
+    if (!templates.length) return
+    observer.disconnect()
+    for (const template of templates.splice(0)) template.replaceWith(template.content)
+  }
+  observer.observe(trigger)
+  return mount
+}

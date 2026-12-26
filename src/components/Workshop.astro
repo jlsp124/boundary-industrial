@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro'
+import DeferredMedia from './DeferredMedia.astro'
 import { area, featured as unit, unitHref } from '../data/units'
 
 const path = import.meta.env.BASE_URL + 'views/'
@@ -11,12 +12,14 @@ const views = [
 <section class="workshop frame" id="workshop" aria-labelledby="workshop-title">
   <h2 class="heading" id="workshop-title">A joinery shop in&nbsp;{unit.id}</h2>
   <div class="shop-views" id="shop-views">
-    {views.map(({name,alt},i) =>
-      <img src={path+name+'-1180.webp'}
-        srcset={[760,1180,1728].map(w=>path+name+'-'+w+'.webp '+w+'w').join(', ')}
-        sizes="(max-width: 850px) 100vw, 56vw" width="1728" height="1200"
-        loading="lazy" decoding="async" alt={alt} aria-hidden={i>0?'true':'false'} />
-    )}
+    <DeferredMedia>
+      {views.map(({name,alt},i) =>
+        <img src={path+name+'-1180.webp'}
+          srcset={[760,1180,1728].map(w=>path+name+'-'+w+'.webp '+w+'w').join(', ')}
+          sizes="(max-width: 850px) 90vw, 55vw" width="1728" height="1200"
+          loading="lazy" decoding="async" alt={alt} aria-hidden={i>0?'true':'false'} />
+      )}
+    </DeferredMedia>
   </div>
   <div class="shop-text">
     <p class="copy">Timber comes in through the {unit.doorWidth}&nbsp;ft loading door and goes straight to the racks. In this example, a {area(unit.mezzanine)} office sits above the entrance, leaving {area(unit.ground)} on the ground floor.</p>
@@ -26,7 +29,7 @@ const views = [
   <div class="shop-angles" role="group" aria-label="Choose a workshop view" hidden>
     {views.map(({name,title},i)=>
       <button type="button" aria-controls="shop-views" aria-pressed={i===0?'true':'false'}>
-        <img src={path+name+'-240.webp'} width="240" height="167" alt="" loading="lazy" />
+        <span class="shop-thumb"><template data-media><img src={path+name+'-240.webp'} width="240" height="167" alt="" /></template></span>
         {title}
       </button>
     )}

@@ -8,7 +8,8 @@ private/
 *.hdr
 *.mov
 *.mp4
-!public/views/*.mp4
+!src/assets/film/rise-wide.mp4
+!src/assets/film/rise-tall.mp4
 *.webm
 
 # Local tooling

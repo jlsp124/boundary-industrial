@@ -1,5 +1,5 @@
 import tracks from '../data/tracks.json'
-import { all, clamp, motion, one, ramp, smooth } from './dom'
+import { all, clamp, motion, one, prepareMedia, ramp, smooth } from './dom'
 
 const span = (n: number, a: number, b: number) => smooth(ramp(n,a,b))
 const tall = matchMedia('(max-aspect-ratio: 3/4)')
@@ -13,7 +13,7 @@ export function initFlight() {
   const stage = one('.site-stage')
   const video = one<HTMLVideoElement>('.rise')
   const court = one('.overlook')
-  const aerial = one<HTMLImageElement>('.court-image')
+  const prepareAerial = prepareMedia(court,one('#development'))
   const greeting = one('.approach')
   const title = one('.cover-type h1')
   const caption = one('.arrival-caption')
@@ -30,7 +30,8 @@ export function initFlight() {
   const progressBar = one('.reel')
   const meter = one('.reel div')
   const connection = (navigator as Navigator & {connection?:{saveData?: boolean}}).connection
-  const permitted = () => !motion.matches && !connection?.saveData && !!video.canPlayType('video/mp4')
+  const source = () => tall.matches ? video.dataset.tall : video.dataset.wide
+  const permitted = () => !!source() && !motion.matches && !connection?.saveData && !!video.canPlayType('video/mp4')
   let track = tracks.wide
   let width = 0, height = 0, plateWidth = 0, plateHeight = 0
   let target = 0, progress = 0, last = 0, raf = 0
@@ -137,9 +138,9 @@ export function initFlight() {
     const inFlight = target > .002 && target < .96
     if (inFlight && !failed && !video.hasAttribute('src')) {
       video.preload = 'auto'
-      video.src = video.dataset.path+'rise-'+shot+'.mp4'
+      video.src = source()!
     }
-    if (target > .06 && target < 1 && aerial.loading === 'lazy') aerial.loading = 'eager'
+    if (target>.08 && target<.98) prepareAerial()
     if (loaded && video.seekable.length) seek()
     const live = loaded && !failed && !!video.seekable.length && (shown > 0 || desired < 8)
     const imageMix = live ? span(p,.045,.11) : 0
