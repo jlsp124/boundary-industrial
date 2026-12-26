@@ -8,16 +8,22 @@ def hardscape():
     site = Part('Court_Roads')
     b = site.box
     b('Asphalt',0,0,-1.83,601,445,3.3)
-    b('Asphalt',-358,0,-1.8,119,65,3.25)
+    if not WEB:
+        b('Asphalt',-358,0,-1.8,119,65,3.25)
     b('Grass',0,0,-2.38,748,480,3.81)
     for y in (-222.4,222.4):
         b('Sill',0,y,.042,601,1.08,.61)
-    b('Asphalt',377,0,-1.8,153,65,3.25)
-    b('Asphalt',445,0,-1.78,43,1650,3.23)
-    b('Asphalt',-388,0,-1.86,57,1670,3.13)
-    for i in range(-18,19):
-        b('Safety',445,i*44,-.134,.32,18,.04)
-        b('Safety',-388,i*44,-.26,.35,18,.04)
+    if WEB:
+        for x in [-337,337]:
+            b('Asphalt',x,0,-1.8,74,65,3.25)
+        model_trees()
+    else:
+        b('Asphalt',377,0,-1.8,153,65,3.25)
+        b('Asphalt',445,0,-1.78,43,1650,3.23)
+        b('Asphalt',-388,0,-1.86,57,1670,3.13)
+        for i in range(-18,19):
+            b('Safety',445,i*44,-.134,.32,18,.04)
+            b('Safety',-388,i*44,-.26,.35,18,.04)
     for u in UNITS:
         x, y, w, s = u.originX, u.frontY, u.width, u.sign
         a = x+s*w/2
@@ -96,6 +102,51 @@ def hardscape():
             lighting.box('Zinc',x,s*5.8,26.45,1.72,3.73,.39)
             lighting.box('Light',x,s*5.8,26.23,1.56,3.42,.09)
     lighting.finish(.016)
+
+
+def model_trees():
+    """The paper model uses a single batched canopy on the actual planting beds."""
+    import random
+    rng = random.Random(2157)
+    p = Part('Court_Trees')
+    def fir(x, y, h):
+        p.pipe('Trunk',(x,y,.5),(x,y,h*.7),.47,6,.32)
+        for j in range(4):
+            z = h*(.17+j*.164)
+            r = h*(.169-.024*j)
+            top = (x,y,min(h,z+h*.36))
+            angles = [math.tau*i/12 + j*.31 for i in range(12)]
+            ring = [(x+math.cos(a)*r*(1-.29*(i%2)),y+math.sin(a)*r*(1-.29*(i%2)),
+                     z+rng.uniform(-1,1)) for i,a in enumerate(angles)]
+            for i,pt in enumerate(ring):
+                p.face(rng.choice(['Bough','Fir','Shade','Fir'] if j<3 else ['Bough','Tip']),
+                       [pt,ring[(i+1)%len(ring)],top])
+                p.face('Shade',[ring[(i+1)%len(ring)],pt,(x,y,z+.8)])
+    def aspen(x, y, h):
+        p.pipe('Trunk',(x,y,.5),(x,y,h*.81),.31,6,.18)
+        shade = rng.choice(['Aspen','Aspen','Gold','Tip'])
+        for j in range(3):
+            a = j*2.09
+            xx,yy = x+math.cos(a)*1.5,y+math.sin(a)*1.5
+            z = h*.56+j*1.89
+            p.pipe(shade,(xx,yy,z-4),(xx,yy,z),1.98,7,4.16)
+            p.pipe(shade,(xx,yy,z),(xx,yy,z+5.7),4.16,7,1.2)
+    for mid in (-180,-60,60,180):
+        for dx in (-51.14,51.14):
+            for sy in (-1,1):
+                aspen(mid+dx,sy*14,rng.uniform(15,22))
+    for sign in (-1,1):
+        for side in (-1,1):
+            for i in range(10):
+                x = sign*319 + rng.uniform(-7,7)
+                y = side*(48+i*18)
+                if i%4:
+                    fir(x,y,rng.uniform(29,49))
+                else:
+                    aspen(x,y,rng.uniform(20,26))
+            fir(sign*248,side*161,38)
+            aspen(sign*251,side*115,18)
+    p.finish()
 
 
 def accessible_symbol(p,x,y,side):

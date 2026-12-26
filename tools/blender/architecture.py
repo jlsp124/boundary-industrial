@@ -201,10 +201,9 @@ def shell(u, parent, folder, open_door=False):
                 p.box('Zinc', x, y, .16, 1.19, 1.06, .3)
         for z in (h+.2,h+2.16):
             p.box('Steel', w/2, y, z, w-1.24, .42, .38)
-        if DETAILED:
-            for j in range(16):
-                p.beam('Galvanized', (1.11+(w-2.22)*j/16,y,h+.21+(j%2)*1.96),
-                       (1.11+(w-2.22)*(j+1)/16,y,h+2.17-(j%2)*1.96), .159)
+        for j in range(16):
+            p.beam('Galvanized', (1.11+(w-2.22)*j/16,y,h+.21+(j%2)*1.96),
+                   (1.11+(w-2.22)*(j+1)/16,y,h+2.17-(j%2)*1.96), .159)
     if DETAILED:
         for x in range(3,w,5):
             p.box('Silver',x,d/2,h+2.46,.31,d-.9,.3)
