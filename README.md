@@ -4,11 +4,17 @@ An independent architectural concept for industrial condominiums in Prince Georg
 
 [Open Boundary](https://jlsp124.github.io/boundary-industrial/)
 
+Explore [the court](https://jlsp124.github.io/boundary-industrial/#development), compare [the empty shell and workshop](https://jlsp124.github.io/boundary-industrial/#workshop), or go straight to [A01](https://jlsp124.github.io/boundary-industrial/#unit/A01). The 20 sample bays share one schedule across the model, drawings and unit finder. Enquiries generate a local checklist. Nothing is sent to a broker.
+
+- [Research and buyer decisions](docs/research.md)
+- [Creative direction and engineering references](docs/direction.md)
+- [Architecture, Blender workflow, credits, replacement data and release checks](docs/guide.md)
+
 ## Local development
 
 Use Node.js 24 and npm. Run `npm ci` and `npm run dev`, then visit [the project path](http://localhost:4321/boundary-industrial/). In Windows PowerShell, `npm.cmd` is an alternative to `npm`.
 
-`npm run check` checks Astro and TypeScript. `npm run build` produces a static site in `dist/`. Run `npm run preview` to serve that build.
+`npm test` checks the schedule, routes, drawings, model and film index. `npm run check` checks Astro and TypeScript. `npm run build` produces a static site in `dist/`. Run `npm run preview` to serve that build.
 
 ## Deployment
 
