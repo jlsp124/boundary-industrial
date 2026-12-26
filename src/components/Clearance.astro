@@ -1,0 +1,39 @@
+---
+import { units, featured as unit, area } from '../data/units'
+import { exampleHeight, clearanceText, sectionSVG } from '../data/section'
+import Icon from './Icon.astro'
+---
+<section class="cut frame" id="clearance" aria-labelledby="clearance-title">
+  <div class="cut-intro">
+    <h2 id="clearance-title" class="heading">Clear height</h2>
+    <p class="copy">Compare a rack with the underside of the roof structure. Allow extra room for sprinklers, lights and ducts. This example shows nominal heights only.</p>
+  </div>
+  <figure class="long-section">
+    <div id="profile" set:html={sectionSVG(unit)}></div>
+    <figcaption class="small">
+      <span id="section-subject">Unit {unit.id}, {unit.depth} ft deep</span>
+      <span id="section-mezz">{area(unit.mezzanine)} mezzanine with {unit.underMezz} ft below</span>
+    </figcaption>
+  </figure>
+  <div class="rack-area">
+    <div class="rack-controls" hidden>
+      <label class="rack-unit">
+        <span class="sr-only">Unit for height study</span>
+        <select id="rack-unit">
+          {units.map(u=><option value={u.id} selected={u.id===unit.id}>Unit {u.id}</option>)}
+        </select>
+        <Icon name="chevron" size={17} />
+      </label>
+      <div class="rack-value">
+        <label for="rack-height">Rack height</label>
+        <output for="rack-height" id="rack-output">{exampleHeight} ft</output>
+      </div>
+      <input type="range" id="rack-height" min="6" max="32" step="1" value={exampleHeight} aria-describedby="rack-difference"/>
+    </div>
+    <div class="rack-reading">
+      <p id="rack-title"><span>{unit.clear} ft</span> clear</p>
+      <p id="rack-difference" aria-live="polite">{clearanceText(unit,exampleHeight)}</p>
+    </div>
+    <a href={'#unit/'+unit.id+'/plan'} id="rack-plan" class="line-link"><span>View the {unit.id} floor plan</span><Icon name="arrow" size={19}/></a>
+  </div>
+</section>

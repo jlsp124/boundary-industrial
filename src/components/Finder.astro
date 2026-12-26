@@ -100,7 +100,10 @@ import { columnNames, compareLimit } from '../data/finder'
       </div>
     </article>
   </div>
-  <p class="finder-note small">Total area includes any mezzanine. Confirm usable floor space and loading clearances against the final drawings.</p>
+  <div class="finder-note small">
+    <p>Total area includes any mezzanine. Confirm usable floor space and loading clearances against the final drawings.</p>
+    <a class="text-link" id="height-link" href="#clearance">Check clear height <Icon name="down" size={17} /></a>
+  </div>
   <noscript>
     <p>JavaScript is off. The full illustrative schedule below includes ground and upper areas, clear heights and opening sizes.</p>
     {units.map(u => <details><summary>{u.id} · {statusLabels[u.status]} · {area(u.total)}</summary>

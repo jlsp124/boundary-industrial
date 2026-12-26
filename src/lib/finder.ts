@@ -171,6 +171,7 @@ export function initFinder(visit:Visit, close:()=>void) {
     detail.hidden = back.hidden = !unit
     form.hidden = results.hidden = one('.finder-index').hidden = !!unit
     fold(false)
+    one<HTMLAnchorElement>('#height-link').href='#clearance'+(unit?'/'+unit.id:'')
     if (unit) {
       write('#detail-title','Unit '+unit.id)
       one('.detail-header').dataset.status = unit.status
