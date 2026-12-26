@@ -2,6 +2,7 @@
 @page { margin: 15mm 16mm; }
 @media print {
   :root { --paper: white; --white: white; color: #151b19; background: white; }
+  .modal[open], .modal[open] > * { opacity: 1; transition: none; transform: none; }
   .paper-header {
     display: flex; justify-content: space-between; gap: 10mm; align-items: center;
     padding-bottom: 4mm; border-bottom: 1pt solid; margin-bottom: 9mm;
