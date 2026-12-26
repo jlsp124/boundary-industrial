@@ -1,0 +1,69 @@
+---
+import { units, area } from '../data/units'
+import { topics, roles } from '../data/enquiry'
+import Icon from './Icon.astro'
+const path = import.meta.env.BASE_URL+'views/'
+---
+<section id="enquire" class="contact" aria-labelledby="contact-title">
+  <div class="evening">
+    <img src={path+'evening-1180.webp'} alt="Evening light across the glazed entrances and loading doors of Building A." width="1560" height="1664"
+      srcset={[650,1180,1560].map(w=>path+'evening-'+w+'.webp '+w+'w').join(', ')}
+      sizes="(max-width: 880px) 100vw, 47vw" loading="lazy" decoding="async" />
+  </div>
+  <div class="enquiry-sheet">
+    <h2 class="heading" id="contact-title">Plans and pricing</h2>
+    <form id="enquiry-form" method="dialog" autocomplete="off" novalidate hidden>
+      <p class="copy">Choose a unit and prepare a printable list of questions for a sales team.</p>
+      <div class="enquiry-fields">
+        <label>Unit or selection
+          <select id="interest">
+            <option value="">General enquiry</option>
+            <option id="selection" value="selected" hidden>Selected units</option>
+            {units.map(u=><option value={u.id}>{u.id} · {area(u.total)}</option>)}
+          </select>
+          <Icon name="chevron" size={17} />
+        </label>
+        <label>Interest
+          <select id="purpose">
+            {roles.map((r,i)=><option value={i}>{r}</option>)}
+          </select>
+          <Icon name="chevron" size={17} />
+        </label>
+      </div>
+      <fieldset aria-describedby="topic-error">
+        <legend>What would you like to know?</legend>
+        <div class="enquiry-topics">
+          {topics.map(t=><label>
+            <span class="check"><input type="checkbox" value={t.id} autocomplete="off"/><Icon name="check" size={14}/></span>
+            {t.label}
+          </label>)}
+        </div>
+      </fieldset>
+      <p id="topic-error" role="alert" hidden>Choose at least one topic for your enquiry.</p>
+      <div class="submit-enquiry">
+        <button type="submit" class="button primary">Prepare enquiry<Icon name="arrow" size={20} /></button>
+        <p class="small">No contact details needed. <br/>Nothing is sent or saved.</p>
+      </div>
+    </form>
+    <div id="brief" hidden>
+      <p class="copy" tabindex="-1" role="status">Demo complete. Nothing was sent or saved.</p>
+      <p class="small" id="brief-purpose"></p>
+      <ul id="brief-units"></ul>
+      <ol id="brief-questions"></ol>
+      <div class="brief-actions">
+        <button type="button" id="brief-print" class="button primary"><Icon name="print" size={18}/>Print enquiry</button>
+        <button type="button" id="brief-edit" class="text-link">Edit</button>
+        <button type="button" id="brief-clear" class="text-link">Start over</button>
+      </div>
+      <p class="print-identity">BOUNDARY · Industrial condominiums in Prince George, BC. Independent concept. All plans and availability are illustrative.</p>
+    </div>
+    <noscript>
+      <p class="copy">For a conversation with a sales team, ask for current plans, pricing, strata fees, permitted uses and a construction schedule. The interactive checklist needs JavaScript. This demo does not send enquiries.</p>
+    </noscript>
+  </div>
+</section>
+<footer class="footer frame">
+  <a class="footer-brand" href="#top" aria-label="Boundary home">BOUNDARY</a>
+  <p>Independent architectural concept for Prince George, BC. No affiliation with Dancor Construction. All designs, unit details and availability are illustrative.</p>
+  <a class="to-top" href="#top">Back to top <Icon name="up" size={19} /></a>
+</footer>

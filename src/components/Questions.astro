@@ -1,0 +1,48 @@
+---
+import Icon from './Icon.astro'
+const report = 'https://www.princegeorgecitizen.com/local-news/ontario-company-targets-fedex-facility-industrial-development-for-prince-george-12771012'
+const questions = [
+  {
+    q: 'When could I move in?',
+    a: 'There is no confirmed occupancy date in this study. Ask for the permit and construction schedule, then allow time for your own fit-out, inspections and equipment installation.',
+  },
+  {
+    q: 'Which units are for sale and what do they cost?',
+    a: 'The unit list uses sample availability. No price list has been issued here. Ask for current pricing by unit, the deposit schedule, what the base building includes and a breakdown of estimated strata fees.',
+  },
+  {
+    q: 'How much space can I use at full height?',
+    a: 'Start with the ground floor. The hatching on each plan marks the lower ceiling under the mezzanine. Before laying out racks or a hoist, check the underside of the structure, sprinkler lines, lights and overhead door tracks.',
+  },
+  {
+    q: 'Would my trade or equipment be permitted?',
+    a: 'Check your specific operation with the City and review the proposed strata bylaws. Bring a list of machinery, power needs, floor loads, noise, dust and ventilation requirements. The joinery shop is one possible layout.',
+  },
+  {
+    q: 'Can my trucks turn, load and park here?',
+    a: 'The model shows a shared court and grade-level doors. Ask for a vehicle turning study, assigned parking and loading areas, and the rules for overnight parking, outdoor storage and snow clearing.',
+  },
+  {
+    q: 'Could I lease the unit to another business?',
+    a: 'Ask for the proposed bylaws, permitted uses and any leasing conditions. Check who pays for improvements, repairs, insurance and shared costs before assessing a potential tenancy.',
+  },
+]
+---
+<section id="questions" class="questions frame" aria-labelledby="questions-heading">
+  <div class="questions-intro">
+    <h2 id="questions-heading" class="heading">Buyer questions</h2>
+    <p class="copy">In <a href={report}>September 2026</a>, Dancor Construction discussed a proposal for industrial condominiums on Boundary Road. This independent study imagines one possible design.</p>
+  </div>
+  <div class="answers">
+    {questions.map(({q,a})=>
+      <details>
+        <summary>{q}<Icon name="plus" size={22} /></summary>
+        <p>{a}</p>
+      </details>
+    )}
+    <details>
+      <summary>Where can I see Dancor’s work?<Icon name="plus" size={22} /></summary>
+      <p>Dancor’s portfolio includes a shared courtyard at <a href="https://dancor.ca/buildings/1420-global-drive-london">1420 Global Drive</a> and provision for a mezzanine office at <a href="https://dancor.ca/buildings/1605-max-brose-london">1605 Max Brose Drive</a>. Both are in London, Ontario. The Prince George proposal has its own design and approval process.</p>
+    </details>
+  </div>
+</section>

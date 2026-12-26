@@ -1,0 +1,125 @@
+.questions {
+  display: grid; grid-template-columns: 34% 1fr; gap: 10vw;
+  padding-block: var(--section);
+}
+.questions-intro { align-self: start; }
+.questions h2 { max-width: 7.1em; }
+.questions-intro p { margin-top: clamp(26px,2.5vw,58px); color: var(--soft); max-width: 25em; }
+.questions a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+.questions a:hover,.answers summary:hover .icon { color: var(--ember); }
+.answers { border-top: 1px solid var(--line); }
+.answers details { border-bottom: 1px solid var(--line); }
+.answers summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 26px;
+  padding: clamp(18px,1.75vw,40px) 0; list-style: none;
+  font: 500 clamp(20px,1.66vw,35px)/1.27 var(--display);
+  letter-spacing: -.029em; text-wrap: pretty;
+}
+.answers summary::-webkit-details-marker { display: none; }
+.answers summary .icon { transition: transform .36s var(--ease); }
+.answers details[open] .icon { transform: rotate(45deg); }
+.answers details p {
+  color: var(--soft); max-width: 39em; padding: 0 24px clamp(27px,2.35vw,53px) 0;
+  font-size: clamp(17px,1.22vw,24px); line-height: 1.58; letter-spacing: -.008em;
+  text-wrap: pretty;
+}
+@supports (interpolate-size: allow-keywords) {
+  .answers { interpolate-size: allow-keywords; }
+  .answers details::details-content {
+    block-size: 0; overflow: clip; opacity: 0;
+    transition: block-size .42s var(--ease),opacity .32s,content-visibility .42s allow-discrete;
+  }
+  .answers details[open]::details-content { block-size: auto; opacity: 1; }
+}
+.contact { display: grid; grid-template-columns: 46% 1fr; background: #e8ebe6; }
+.evening { position: relative; overflow: hidden; background: #434947; }
+.evening img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+.enquiry-sheet { scroll-margin-top: var(--bar); padding: clamp(62px,5.5vw,128px) 5.1vw; align-self: center; }
+.enquiry-sheet h2 { font-size: clamp(44px,4.43vw,104px); margin-bottom: .43em; }
+.enquiry-sheet .copy { max-width: 32em; }
+.enquiry-fields { display: grid; grid-template-columns: .94fr 1.06fr; gap: 32px; margin: clamp(32px,3vw,75px) 0; }
+.enquiry-fields label { position: relative; display: grid; gap: 2px; font: 480 clamp(14px,1.03vw,20px)/1.4 var(--sans); color: var(--soft); min-width: 0; }
+.enquiry-fields select {
+  font: 490 clamp(16px,1.21vw,24px)/1.4 var(--sans); width: 100%;
+  appearance: none; padding: 0 23px 0 0; min-height: clamp(50px,3.8vw,73px);
+  color: var(--ink); background: transparent; border: none; border-bottom: 1px solid #6d7770;
+  border-radius: 0; letter-spacing: -.019em; text-overflow: ellipsis;
+}
+.enquiry-fields select:is(:hover,:focus) { border-color: var(--ink); }
+.enquiry-fields .icon { position: absolute; right: 0; bottom: calc(clamp(50px,3.8vw,73px)/2 - 9px); color: var(--ink); pointer-events: none; transition: transform .3s; }
+.enquiry-fields select:focus + .icon { transform: rotate(180deg); }
+.enquiry-sheet fieldset { padding: 0; border: none; min-width: 0; }
+.enquiry-sheet legend { padding: 0; margin-bottom: 11px; font: 515 clamp(21px,1.58vw,36px)/1.3 var(--sans); letter-spacing: -.025em; }
+.enquiry-topics { display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; }
+.enquiry-topics label { display: flex; align-items: center; gap: 14px; cursor: pointer; font-size: clamp(16px,1.18vw,24px); min-height: 46px; line-height: 1.26; letter-spacing: -.009em; }
+.enquiry-topics .check { min-height: 0; }
+.enquiry-topics label:hover input { border-color: var(--ink); }
+#topic-error { margin-top: 9px; }
+.submit-enquiry,.brief-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 22px; margin-top: clamp(29px,3vw,63px); }
+.submit-enquiry p { color: var(--soft); }
+.submit-enquiry button:hover svg { transform: translateX(4px); }
+#brief .copy { color: var(--green); }
+#brief-purpose { font-size: clamp(17px,1.21vw,24px); margin-top: 24px; font-weight: 550; }
+#brief-units { margin-top: 12px; list-style: none; padding: 0; }
+#brief-questions { padding-left: 1.5em; margin-top: 24px; }
+#brief li { margin-top: 10px; font-size: clamp(16px,1.11vw,23px); line-height: 1.42; }
+#brief li::marker { font-weight: 560; }
+.print-identity { display: none; }
+.footer {
+  display: flex; gap: 50px; align-items: center; justify-content: space-between;
+  padding-block: clamp(35px,4vw,89px); background: #192723; color: var(--paper);
+}
+.footer p { max-width: 38em; font-size: clamp(14px,1.04vw,20px); color: #c8d1cc; line-height: 1.46; text-wrap: pretty; }
+.footer-brand { font: 475 clamp(37px,4.1vw,110px)/1 var(--name); }
+.to-top { display: inline-flex; gap: 12px; align-items: center; min-height: 44px; font-size: clamp(16px,1.2vw,25px); white-space: nowrap; }
+.to-top .icon { transition: transform .35s var(--ease); }
+.to-top:hover .icon { transform: translateY(-5px); }
+@media(min-width: 881px) and (max-width: 1160px) {
+  .questions { gap: 7vw; }
+  .contact { grid-template-columns: 39% 1fr; }
+  .enquiry-sheet { padding-inline: 4vw; }
+  .enquiry-topics label { gap: 10px; }
+  .enquiry-fields { gap: 19px; }
+  .submit-enquiry { gap: 15px; }
+}
+@media(max-width: 880px) {
+  .questions { grid-template-columns: 1fr; gap: 35px; }
+  .questions h2 { max-width: 100%; }
+  .questions-intro p { margin-top: 19px; max-width: 34em; }
+  .contact { display: flex; flex-direction: column; }
+  .evening { width: 100%; height: clamp(215px,64vw,420px); }
+  .evening img { object-position: 50% 51%; }
+  .enquiry-sheet { width: 100%; padding: 44px var(--gutter) 55px; }
+  .enquiry-fields { gap: 18px; margin-block: 25px; }
+  .enquiry-fields select { min-height: 46px; }
+  .enquiry-topics label { gap: 11px; }
+  .footer { flex-wrap: wrap; gap: 22px; }
+  .footer p { order: 3; }
+  .to-top { font-size: 15px; gap: 7px; }
+  .footer-brand { font-size: clamp(30px,8vw,48px); }
+}
+@media(max-width: 555px) {
+  .questions { padding-block: 54px; }
+  .questions h2,.enquiry-sheet h2 { font-size: clamp(37px,9.9vw,52px); }
+  .answers summary { gap: 16px; font-size: 19px; }
+  .answers details p { padding-right: 5px; font-size: 16px; }
+  .enquiry-fields { grid-template-columns: 1fr; gap: 20px; }
+  .enquiry-topics { grid-template-columns: 1fr; }
+  .enquiry-topics label { min-height: 44px; gap: 14px; }
+  .submit-enquiry { gap: 14px; margin-top: 20px; }
+  .enquiry-sheet { padding-block: 32px 38px; }
+  .enquiry-fields { margin-block: 19px; gap: 13px; }
+  .submit-enquiry .button { width: 100%; }
+  .submit-enquiry br { display: none; }
+  .submit-enquiry p { max-width: 19em; }
+  .brief-actions { gap: 8px 24px; }
+  .brief-actions .button { width: 100%; }
+}
+@media print {
+  body:has(#brief:not([hidden])):not(:has(dialog[open])) :is(.mast,.skip,footer,.evening,.brief-actions) { display: none; }
+  body:has(#brief:not([hidden])):not(:has(dialog[open])) main > :not(#enquire) { display: none; }
+  .contact { display: block; background: white; }
+  .enquiry-sheet { padding: 0; }
+  .print-identity { display: block; margin-top: 35px; }
+  #brief li { break-inside: avoid; }
+}
