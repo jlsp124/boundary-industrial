@@ -84,4 +84,4 @@ if __name__ == '__main__':
     if args.index_only:
         write_index(target)
     else:
-        encode(args.source or STUDIO/('film-'+args.path), target, args.frames, args.crf, args.interval)
+        encode(args.source or STUDIO/('Flight-'+args.path.title()), target, args.frames, args.crf, args.interval)
