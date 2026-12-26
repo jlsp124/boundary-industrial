@@ -22,6 +22,7 @@ def arguments():
     parser.add_argument('--rotation', type=float, default=0)
     parser.add_argument('--mask',action='store_true')
     parser.add_argument('--open-door', action='store_true')
+    parser.add_argument('--workshop', action='store_true')
     parser.add_argument('--sunset', action='store_true')
     parser.add_argument('--views', nargs='*', choices=VIEWS, default=[])
     parser.add_argument('--samples', type=int, default=5)
@@ -44,7 +45,7 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.filepaths.save_version = 0
     surfaces()
-    buildings(args.open_door)
+    buildings(args.open_door or args.workshop, args.workshop)
     hardscape()
     if args.fleet:
         from vehicles import fleet
@@ -64,10 +65,13 @@ def main():
         planting()
     camera = rig(scene, args.samples, args.size, args.sunset, args.sky, args.rotation,
                  args.pass_name if args.mask else None)
+    if args.workshop:
+        from workshop import joinery
+        joinery()
     if args.film:
         from flight import sequence
         return sequence(scene,args)
-    aim(camera, *VIEWS['approach'])
+    aim(camera, *VIEWS[args.views[0] if args.views else 'approach'])
     if args.save:
         bpy.ops.file.pack_all()
         bpy.ops.wm.save_as_mainfile(filepath=str(WORK/(args.pass_name+'.blend')), compress=True)

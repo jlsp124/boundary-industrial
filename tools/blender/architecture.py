@@ -285,8 +285,10 @@ def rooftop(p, u):
     p.finish(.023)
 
 
-def buildings(open_door=False):
+def buildings(open_door=False, interior=False):
     for u in UNITS:
+        if interior and u.building==FEATURED.building and u.id!=FEATURED.id:
+            continue
         folder = 'Building '+u.building
         parent = group('Unit_'+u.id, folder, (u.originX,u.frontY,0), u.rotation)
         parent['unit'] = u.id
