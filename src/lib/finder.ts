@@ -1,5 +1,5 @@
 import { area, findUnit, statusLabels, units, type Unit } from '../data/units'
-import { initialFilter, matches, readFilters, resultHash, specification, type Filter } from '../data/finder'
+import { initialFilter, matches, readFilters, resultHash, specification, type Filter, type PlanView } from '../data/finder'
 import { all, announce, motion, one, write } from './dom'
 import { initStudio, type Visit } from './studio'
 import { initShortlist, share } from './shortlist'
@@ -161,13 +161,14 @@ export function initFinder(visit:Visit, close:()=>void) {
     one<HTMLInputElement>('input',row).onchange = () => shortlist.change(u)
   }
   one('[data-share="unit"]').onclick = () => {
-    if (current) share('#unit/'+current.id+(one('#studio').dataset.mode==='floor' ? '/plan' : ''),detail)
+    if (current) share(studio.link(current),detail)
   }
-  function select(unit?:Unit, floor=false) {
+  function select(unit?:Unit, view?:PlanView) {
     const previous = current
     current = unit
     highlight('')
     section.classList.toggle('is-detail',!!unit)
+    section.setAttribute('aria-labelledby',unit ? 'detail-title' : 'finder-title')
     detail.hidden = back.hidden = !unit
     form.hidden = results.hidden = one('.finder-index').hidden = !!unit
     fold(false)
@@ -186,7 +187,7 @@ export function initFinder(visit:Visit, close:()=>void) {
       if (unit!==previous && !motion.matches)
         detail.animate([{opacity:.45,translate:'0 13px'},{opacity:1,translate:'none'}],{duration:380,easing:'ease-out'})
     }
-    studio.select(unit,floor)
+    studio.select(unit,view)
     shortlist.select(unit)
   }
 
@@ -200,6 +201,6 @@ export function initFinder(visit:Visit, close:()=>void) {
       if (message) { error.hidden=false;error.textContent=message }
     },
     get selected() { return current },
-    get href() { return current ? '#unit/'+current.id : resultHash(filters) },
+    get href() { return current ? studio.link(current) : resultHash(filters) },
   }
 }

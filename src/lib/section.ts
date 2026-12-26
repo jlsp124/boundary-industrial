@@ -1,8 +1,9 @@
 import { area, featured, findUnit, unitHref, type Unit } from '../data/units'
 import { clearanceText, sectionSVG, racking } from '../data/section'
 import { motion, one, write } from './dom'
+import type { Visit } from './studio'
 
-export function initSection() {
+export function initSection(visit: Visit) {
   const model = one('#profile')
   const picker = one<HTMLSelectElement>('#rack-unit')
   const slider = one<HTMLInputElement>('#rack-height')
@@ -39,8 +40,8 @@ export function initSection() {
   }
 
   picker.onchange = () => {
-    change(findUnit(picker.value)!)
-    history.replaceState(history.state,'','#clearance/'+unit.id)
+    const next = findUnit(picker.value)
+    if (next) visit('#clearance/'+next.id,'replace',false)
   }
   slider.oninput=adjust
   adjust()

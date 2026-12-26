@@ -1,4 +1,5 @@
 import { units, unitHref, type Unit } from '../data/units'
+import type { PlanView } from '../data/finder'
 import { all, announce, one, setPressed, write } from './dom'
 import { initDrawing } from './drawing'
 import type { Model, ModelState, CameraCommand } from './model'
@@ -8,7 +9,10 @@ export type Visit = (hash:string, action?:'push'|'replace', scroll?:boolean) => 
 export function initStudio(visit:Visit, hover:(id:string)=>void) {
   const holder = one('.canvas-wrap')
   const stage = one('#studio')
-  const drawPlan = initDrawing()
+  const drawing = initDrawing(hash => {
+    history.replaceState(history.state,'',hash)
+    one('#unit-detail .share-box').hidden = true
+  })
   const roof = one('#roof')
   const isolate = one('#isolate')
   const message = one('.studio-message')
@@ -39,7 +43,7 @@ export function initStudio(visit:Visit, hover:(id:string)=>void) {
     write('span',roof.title,roof)
     write('span',isolate.title,isolate)
     if (current) {
-      planLink.href = unitHref(current)+(visible==='floor' ? '' : '/plan')
+      planLink.href = visible==='floor' ? unitHref(current) : drawing.href()
       write('span',visible==='floor' ? 'View in 3D' : 'View floor plan',planLink)
       planLink.hidden = failed && visible==='floor'
     }
@@ -78,13 +82,13 @@ export function initStudio(visit:Visit, hover:(id:string)=>void) {
     }
   }
 
-  function select(u?:Unit, floor=false) {
+  function select(u?:Unit, view?:PlanView) {
     const changed = state.selected!==u
     if (changed) state = { ...state,selected:u,alone:!!u,cut:!!u,hot:'' }
-    mode = u ? (floor ? 'floor' : '3d') : (prefer3d ? '3d' : 'site')
+    mode = u ? (view ? 'floor' : '3d') : (prefer3d ? '3d' : 'site')
     if (mode!=='3d') message.hidden = true
     else if (failed) message.hidden = false
-    drawPlan(u)
+    drawing.select(u,view)
     refresh()
     load()
   }
@@ -118,7 +122,7 @@ export function initStudio(visit:Visit, hover:(id:string)=>void) {
   }
   roof.onclick = () => toggle('cut')
   isolate.onclick = () => toggle('alone')
-  drawingButton.onclick = () => { if (state.selected) visit(unitHref(state.selected)+'/plan','push',false) }
+  drawingButton.onclick = () => { if (state.selected) visit(drawing.href(),'push',false) }
   for (const button of all('[data-camera]')) {
     button.onclick = () => viewer?.command(button.dataset.camera as CameraCommand)
   }
@@ -131,6 +135,9 @@ export function initStudio(visit:Visit, hover:(id:string)=>void) {
   select()
   return {
     select,
+    link(unit:Unit) {
+      return stage.dataset.mode==='floor' ? drawing.href() : unitHref(unit)
+    },
     highlight(id:string) {
       if (id===state.hot) return
       for (const tile of tiles) tile.classList.toggle('hot',tile.dataset.unit===id)

@@ -1,8 +1,9 @@
 import type { Unit } from '../data/units'
+import { planHref, type PlanView } from '../data/finder'
 import { plan } from '../data/plan'
 import { motion, one, setPressed, write } from './dom'
 
-export function initDrawing() {
+export function initDrawing(change: (hash:string)=>void) {
   const plate = one('#plan-sheet')
   const ground = one('#ground'), upper = one('#upper')
   const feet = one('#feet'), metres = one('#metres')
@@ -31,10 +32,19 @@ export function initDrawing() {
     ],{duration:260,easing:'ease-out'})
   }
 
-  ground.onclick = () => { top = false; draw() }
-  upper.onclick = () => { top = true; draw() }
-  metres.onclick = () => { metric = true; draw(false) }
-  feet.onclick = () => { metric = false; draw(false) }
+  const href = () => planHref(unit,{upper:top,metric})
+  function adjust(upperLevel:boolean, useMetres:boolean) {
+    if (top===upperLevel && metric===useMetres) return
+    const switching = top!==upperLevel
+    top = upperLevel
+    metric = useMetres
+    draw(switching)
+    change(href())
+  }
+  ground.onclick = () => adjust(false,metric)
+  upper.onclick = () => adjust(true,metric)
+  metres.onclick = () => adjust(top,true)
+  feet.onclick = () => adjust(top,false)
   one('#expand-plan').onclick = () => {
     one('#large-floor').append(content)
     dialog.showModal()
@@ -47,12 +57,18 @@ export function initDrawing() {
     const r = dialog.getBoundingClientRect()
     if (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) dialog.close()
   })
-  return (u?: Unit) => {
-    if (!u || dialog.open) dialog.close()
-    if (u && u !== unit) {
+  return {
+    href,
+    select(u?: Unit, view?:PlanView) {
+      if (dialog.open) dialog.close()
+      if (!u) return
+      const upperLevel = view?.upper ?? (u===unit && top)
+      const useMetres = view?.metric ?? metric
+      if (u===unit && upperLevel===top && useMetres===metric) return
       unit = u
-      top = false
+      top = upperLevel
+      metric = useMetres
       draw(false)
-    }
+    },
   }
 }

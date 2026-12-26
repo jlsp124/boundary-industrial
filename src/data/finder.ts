@@ -1,4 +1,4 @@
-import { buildings, findUnit, statusLabels, type Unit, type Status } from './units.ts'
+import { buildings, findUnit, statusLabels, unitHref, type Unit, type Status } from './units.ts'
 
 export type Filter = {
   building: string
@@ -45,14 +45,28 @@ export function resultHash(f: Filter) {
   return '#units' + (p.size ? '?' + p : '')
 }
 
+export type PlanView = { upper: boolean, metric: boolean }
+
+export function planHref(unit: Unit, view: PlanView) {
+  const p = new URLSearchParams()
+  if (view.upper && unit.mezzanine) p.set('level','mezzanine')
+  if (view.metric) p.set('measure','metric')
+  return unitHref(unit) + '/plan' + (p.size ? '?' + p : '')
+}
+
 export function parseRoute(hash: string) {
   const [path, search] = hash.replace(/^#/, '').split('?')
   const [section, ids = '', view] = path.split('/')
   const unit = findUnit(ids.toUpperCase())
   const compared = [...new Set(ids.toUpperCase().split('+'))]
     .map(findUnit).filter((u): u is Unit => !!u).slice(0, compareLimit)
-  const filters = readFilters(new URLSearchParams(search))
-  return { section, unit, plan: view === 'plan', compared, filters }
+  const p = new URLSearchParams(search)
+  const plan = section === 'unit' && view === 'plan'
+  const drawing = plan && unit ? {
+    upper: !!unit.mezzanine && p.get('level') === 'mezzanine',
+    metric: p.get('measure') === 'metric',
+  } : undefined
+  return { section, unit, plan, drawing, compared, filters: readFilters(p) }
 }
 
 export const columnNames = ['Total area', 'Ground floor', 'Mezzanine', 'Width × depth', 'Clear height', 'Grade door (W × H)']

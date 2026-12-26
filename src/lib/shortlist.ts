@@ -146,6 +146,10 @@ export function initShortlist(visit:Visit, close:()=>void) {
       if (!compare.open) compare.showModal()
     },
     dismiss() { if (compare.open) compare.close() },
+    returnFocus() {
+      const button = saved.length ? trigger : current ? add : one('#sort')
+      button.focus({preventScroll:true})
+    },
     get openNow() { return compare.open },
     get list() { return saved },
   }
