@@ -28,8 +28,11 @@ const [smallest, largest] = range('total')
     </div>
 
     <div class="passage" aria-hidden="true">
-      <video class="vista rise" aria-hidden="true" muted playsinline preload="none" disablepictureinpicture
-        data-wide={films['../assets/film/rise-wide.mp4']} data-tall={films['../assets/film/rise-tall.mp4']}></video>
+      <div class="film-frame">
+        <video class="vista rise" aria-hidden="true" muted playsinline preload="none" disablepictureinpicture
+          data-wide={films['../assets/film/rise-wide.mp4']} data-tall={films['../assets/film/rise-tall.mp4']}></video>
+        <canvas class="vista scrub" width="1" height="1" hidden></canvas>
+      </div>
       <svg class="traces" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
         <path id="door-line" pathLength="1" />
         <path id="door-ticks" />

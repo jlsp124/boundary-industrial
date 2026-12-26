@@ -1,5 +1,6 @@
 /* One cover transform for the moving plate, measured opening and entrance labels. */
-.rise, .callout, .traces, .reel { opacity: 0; }
+.film-frame, .callout, .traces, .reel { opacity: 0; }
+.film-frame { position: absolute; inset: 0; }
 .traces { position: absolute; inset: 0; color: white; filter: drop-shadow(0 1px 2px #141510); }
 #door-line, #yard-line { stroke-dasharray: 1; }
 #yard-pins { fill: var(--accent); }

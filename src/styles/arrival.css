@@ -37,7 +37,7 @@
 .approach, .overlook { position: relative; height: 100svh; overflow: hidden; }
 .story.live { height: 380svh; }
 .live .site-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
-.live .overlook { position: absolute; inset: 0; opacity: 0; }
+.live .overlook { position: absolute; inset: 0; opacity: 0; background: #b9c2bd; }
 .station { position: absolute; bottom: 100svh; width: 1px; height: 1px; scroll-margin: 0; }
 .station:focus, [tabindex="-1"]:is(main,section):focus { outline: 0; }
 .passage { display: none; }

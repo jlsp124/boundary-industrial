@@ -1,5 +1,6 @@
 import tracks from '../data/tracks.json'
 import { all, clamp, motion, one, prepareMedia, ramp, saveData, smooth } from './dom'
+import { openReel } from './reel'
 
 const span = (n: number, a: number, b: number) => smooth(ramp(n,a,b))
 const tall = matchMedia('(max-aspect-ratio: 3/4)')
@@ -11,7 +12,9 @@ const opacity = (el: HTMLElement | SVGElement, amount: number) => {
 export function initFlight() {
   const story = one('.story')
   const stage = one('.site-stage')
+  const film = one('.film-frame')
   const video = one<HTMLVideoElement>('.rise')
+  const canvas = one<HTMLCanvasElement>('.scrub')
   const court = one('.overlook')
   const prepareAerial = prepareMedia(court,one('#development'))
   const greeting = one('.approach')
@@ -36,6 +39,9 @@ export function initFlight() {
   let target = 0, progress = 0, last = 0, raf = 0
   let loaded = false, failed = false, enabled = false
   let shot = '', desired = 0, shown = 0
+  let reel: ReturnType<typeof openReel> = null
+  let mix = 0, painted = 0, staleSince = 0
+  let overviewEngaged = false
 
   function project(x: number, y: number) {
     return [(x-.5)*plateWidth+width/2, (y-.5)*plateHeight+height/2]
@@ -105,12 +111,37 @@ export function initFlight() {
 
   function release() {
     loaded = failed = false
-    shown = desired = 0
+    shown = desired = mix = painted = staleSince = 0
+    overviewEngaged = false
+    reel?.dispose()
+    reel = null
+    canvas.hidden = true
+    video.hidden = false
     if (video.hasAttribute('src')) {
       video.removeAttribute('src')
       video.load()
     }
-    opacity(video,0)
+    opacity(film,0)
+  }
+
+  function begin() {
+    const url = source()!
+    function native() {
+      video.hidden = false
+      canvas.hidden = true
+      video.preload = 'auto'
+      video.src = url
+    }
+    reel = openReel(shot,url,canvas,request,reason=>{
+      reel = null
+      loaded = false
+      mix = 0
+      if (reason==='codec') native()
+      else failed = true
+      request()
+    })
+    if (reel) { canvas.hidden = false; video.hidden = true }
+    else native()
   }
 
   function seek() {
@@ -135,15 +166,32 @@ export function initFlight() {
     const path = ramp(p,.05,.9)
     desired = Math.round(path*frames)
     const inFlight = target > .002 && target < .96
-    if (inFlight && !failed && !video.hasAttribute('src')) {
-      video.preload = 'auto'
-      video.src = source()!
-    }
-    if (target>.08 && target<.98) prepareAerial()
-    if (loaded && video.seekable.length) seek()
-    const live = loaded && !failed && !!video.seekable.length && (shown > 0 || desired < 8)
-    const imageMix = live ? span(p,.045,.11) : 0
-    const endMix = live ? fade : span(p,.33,.78)
+    if (inFlight && !failed && !reel && !video.hasAttribute('src')) begin()
+    if (target>.05 && target<.98) prepareAerial()
+    if (reel) {
+      const displayed = reel.sample(desired)
+      if (displayed>=0) { loaded = true; shown = displayed }
+    } else if (loaded && video.seekable.length) seek()
+    // If scrolling outruns a slow connection, let the two photographs scroll
+    // past each other. Never leave a stale measurement stuck across the page.
+    const now = performance.now()
+    const delta = clamp(now-painted,1,48)
+    painted = now
+    const ready = loaded && !failed && (!!reel || !!video.seekable.length)
+    const stale = ready && Math.abs(desired-shown)>10
+    if (!stale) staleSince = 0
+    else if (!staleSince) staleSince = now
+    const hold = stale && mix>0 && now-staleSince<145
+    const reveal = span(p,.16,.82)
+    // Once the building links can be used, a late frame must not hide them.
+    if (reveal<.32) overviewEngaged = false
+    else if (reveal>.46 && mix===0) overviewEngaged = true
+    const live = !overviewEngaged && ready && (!stale || hold)
+    mix = clamp(mix + (live ? 1 : -1)*delta/175)
+    if (hold || (live ? mix<1 : mix>0)) request()
+    const blend = smooth(mix)
+    const imageMix = span(p,.045,.11)*blend
+    const endMix = fade*blend + (1-blend)
 
     opacity(title,1-span(p,.014,.10))
     title.style.transform = 'translate(-50%,calc(-50% - '+span(p,0,.14)*height*.14+'px))'
@@ -151,9 +199,10 @@ export function initFlight() {
     caption.style.translate = '0 '+-(1-intro)*22+'px'
     greeting.inert = p > .078
     opacity(sky,intro)
-    opacity(video,imageMix)
+    opacity(film,imageMix)
     opacity(court,endMix)
-    court.inert = p < .91
+    court.style.translate = reveal<1 ? '0 '+(1-reveal)*100+'%' : ''
+    court.inert = reveal<.46 || endMix<.82
     opacity(progressBar,span(p,.04,.12)*(1-span(p,.85,.95)))
     meter.style.transform = 'scaleX('+path+')'
     mark(shown,imageMix*(1-endMix))
@@ -208,6 +257,7 @@ export function initFlight() {
     }
   })
   addEventListener('scroll',scroll,{passive:true})
+  addEventListener('pagehide',e=>{ if (!e.persisted) release() })
   addEventListener('pageshow',configure)
   motion.addEventListener('change',configure)
   new ResizeObserver(() => { frame(); scroll(); request() }).observe(greeting)

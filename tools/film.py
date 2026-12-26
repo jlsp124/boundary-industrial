@@ -1,13 +1,42 @@
 """Grade a Cycles sequence and encode with short seek intervals for scroll."""
 import argparse
+import hashlib
+import json
 import subprocess
 from pathlib import Path
 
+import av
 import imageio_ffmpeg
 from PIL import Image
 from plates import ROOT, STUDIO, finish
 
 FILMS = ROOT / 'src' / 'assets' / 'film'
+
+
+def write_index(movie):
+    """Index only the single contiguous, zero-reorder H.264 stream we encode here."""
+    with av.open(str(movie)) as container:
+        stream = container.streams.video[0]
+        codec = stream.codec_context
+        desc = codec.extradata
+        packets = [p for p in container.demux(stream) if p.size]
+        if len(container.streams) != 1 or stream.average_rate != 24 or codec.name != 'h264':
+            raise ValueError('Expected one 24 fps H.264 track')
+        if any(p.dts != p.pts for p in packets):
+            raise ValueError('Use -bf 0 to keep decoding order equal to presentation order')
+        if any(p.pos + p.size != q.pos for p, q in zip(packets, packets[1:])):
+            raise ValueError('Video packets must be contiguous')
+        index = {
+            'codec': 'avc1.'+desc[1:4].hex(),
+            'width': codec.width, 'height': codec.height, 'description': list(desc),
+            'keys': [i for i,p in enumerate(packets) if p.is_keyframe],
+            'offsets': [p.pos for p in packets]+[packets[-1].pos+packets[-1].size],
+            'sha256': hashlib.sha256(movie.read_bytes()).hexdigest(),
+        }
+        if index['offsets'][-1] != movie.stat().st_size:
+            raise ValueError('The stream must use faststart')
+    movie.with_suffix('.json').write_text(json.dumps(index,separators=(',',':'))+'\n',
+                                          encoding='utf8',newline='\n')
 
 
 def encode(folder, output, count, quality, key_interval):
@@ -37,6 +66,7 @@ def encode(folder, output, count, quality, key_interval):
         if proc.wait():
             raise RuntimeError('H.264 conversion failed')
     tmp.replace(output)
+    write_index(output)
     print(output, count, 'frames', output.stat().st_size, 'bytes')
 
 
@@ -48,6 +78,10 @@ if __name__ == '__main__':
     parser.add_argument('--frames',type=int,default=145)
     parser.add_argument('--crf',type=int,default=24)
     parser.add_argument('--interval',type=int,default=8)
+    parser.add_argument('--index-only',action='store_true')
     args = parser.parse_args()
-    encode(args.source or STUDIO/('film-'+args.path), args.out or FILMS/('rise-'+args.path+'.mp4'),
-           args.frames, args.crf, args.interval)
+    target = args.out or FILMS/('rise-'+args.path+'.mp4')
+    if args.index_only:
+        write_index(target)
+    else:
+        encode(args.source or STUDIO/('film-'+args.path), target, args.frames, args.crf, args.interval)
