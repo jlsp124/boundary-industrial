@@ -1,7 +1,7 @@
 """Modular industrial shells. Parts share a front-left pivot for inspection."""
 import math
 
-from fabric import DETAILED, WEB, UNITS, FEATURED, Part, group, lettering
+from fabric import DETAILED, WEB, UNITS, FEATURED, Part, group, lettering, web_number
 
 
 def curtain_wall(p, u, top):
@@ -171,7 +171,10 @@ def shell(u, parent, folder, open_door=False):
     p = part('Facade')
     curtain_wall(p, u, top+1.25)
     loading(p, u, top-.79, open_door)
-    lettering(u.id, 'Pale', 11, -2.89, top-1.93, 3.0, folder, parent)
+    if WEB:
+        web_number(p, u.id, 11, -2.89, top-1.93, 3.0)
+    else:
+        lettering(u.id, 'Pale', 11, -2.89, top-1.93, 3.0, folder, parent)
     lettering(u.id, 'Stripe', u.entryX, -1.02, 6.7, .57, folder, parent)
     p.finish(.012)
     p = part('Walls')

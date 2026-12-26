@@ -1,5 +1,5 @@
 import {
-  BasicShadowMap, Box3, Color, DirectionalLight, HemisphereLight, Mesh, MeshLambertMaterial, Object3D,
+  BasicShadowMap, Box3, Color, DirectionalLight, HemisphereLight, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D,
   OrthographicCamera, PlaneGeometry, Raycaster, Scene, ShadowMaterial,
   Vector2, Vector3, WebGLRenderer, type Material, type BufferGeometry,
 } from 'three'
@@ -7,6 +7,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { foot, units, type Unit } from '../data/units'
 import { clamp, motion } from './dom'
+import { concrete, groundShade, mapSlab } from './concrete'
 
 export type ModelState = {
   selected?: Unit
@@ -79,10 +80,17 @@ export async function mountModel(context: WebGL2RenderingContext, holder: HTMLEl
   sun.shadow.mapSize.setScalar(matchMedia('(max-width: 700px)').matches ? 1024 : 2048)
   const ambient = new HemisphereLight(0xe9f2ff,0xc2b59d,2.14)
   const surface = new MeshLambertMaterial({vertexColors:true})
+  const slabMap = concrete()
+  const contactMap = groundShade()
+  const contact = new Mesh(new PlaneGeometry(1,1),new MeshBasicMaterial({
+    map:contactMap,transparent:true,opacity:.36,depthWrite:false,
+  }))
+  contact.rotation.x = -PI/2
+  contact.visible = false
   const shadow = new Mesh(new PlaneGeometry(2000,2000),new ShadowMaterial({color:0x24362d,opacity:.22}))
   shadow.rotation.x = -PI/2
   shadow.receiveShadow = true
-  scene.add(model,shadow,sun,sun.target,ambient)
+  scene.add(model,shadow,contact,sun,sun.target,ambient)
   holder.replaceChildren(canvas)
   layer.replaceChildren()
 
@@ -112,7 +120,12 @@ export async function mountModel(context: WebGL2RenderingContext, holder: HTMLEl
     bayObjects.add(group)
     const cap = surface.clone(), slab = surface.clone()
     roof.traverse(n => { if (n instanceof Mesh) n.material = cap })
-    floor.traverse(n => { if (n instanceof Mesh) n.material = slab })
+    slab.map = slabMap
+    floor.traverse(n => {
+      if (!(n instanceof Mesh)) return
+      mapSlab(n.geometry)
+      n.material = slab
+    })
     const bounds = new Box3().setFromPoints([at(unit,0,0,0),at(unit,unit.width,unit.depth,unit.clear+3)])
     const anchor = at(unit,unit.width/2,unit.depth/2,unit.clear+5.25)
     return { unit, group, roof, cap, slab, tag, bounds, anchor, colour:new Color(materials[unit.status]) }
@@ -172,6 +185,7 @@ export async function mountModel(context: WebGL2RenderingContext, holder: HTMLEl
       const colour = natural ? white : hot ? orange : match ? b.colour : pale
       b.cap.color.copy(colour)
       b.slab.color.copy(white).lerp(colour,hot ? .91 : .47)
+      if (natural) b.slab.color.multiplyScalar(1.34)
       b.cap.emissive.copy(colour).multiplyScalar(natural ? 0 : hot ? .31 : match ? .055 : .24)
       b.slab.emissive.copy(colour).multiplyScalar(natural ? 0 : hot ? .37 : match ? .09 : .21)
       b.tag.classList.toggle('dim',!match && !hot)
@@ -277,6 +291,13 @@ export async function mountModel(context: WebGL2RenderingContext, holder: HTMLEl
     if (dirty || (oldSolo>.42)!==solo || lift !== oldLift) {
       grounds.forEach(n => { n.visible = !solo })
       shadow.position.y = (solo ? -.94 : -4.32)*foot
+      shadow.material.opacity = solo ? .115 : .22
+      contact.visible = !!(solo && contactMap)
+      if (solo) {
+        const u = state.selected!
+        contact.position.copy(at(u,u.width/2,u.depth/2,-.925))
+        contact.scale.set(foot*u.width*320/236,foot*u.depth*548/464,1)
+      }
       for (const b of bays) {
         b.group.visible = !solo || b.unit===state.selected
         const raised = !state.selected || b.unit===state.selected ? lift : 0
@@ -412,6 +433,8 @@ export async function mountModel(context: WebGL2RenderingContext, holder: HTMLEl
       cancelAnimationFrame(raf)
       canvas.removeEventListener('webglcontextlost',lost)
       disposeTree(scene)
+      slabMap?.dispose()
+      contactMap?.dispose()
       sun.shadow.dispose()
       renderer.dispose()
       canvas.remove()

@@ -298,16 +298,12 @@ class Part:
         return obj
 
 
-def lettering(s, mat, x, y, z, height, folder, parent=None, angle=0, depth=.036):
-    if WEB:
-        return
+def typeface(s, height):
     data = bpy.data.curves.new('Lettering ' + s, 'FONT')
     data.body = s
     data.align_x = 'CENTER'
     data.align_y = 'CENTER'
-    data.extrude = depth * FT
-    data.bevel_depth = .006 * FT
-    data.resolution_u = 5
+    data.resolution_u = 2 if WEB else 5
     font_path = WORK / 'signs.ttf'
     if font_path.exists():
         if 'signs' not in FONTS:
@@ -315,6 +311,33 @@ def lettering(s, mat, x, y, z, height, folder, parent=None, angle=0, depth=.036)
         data.font = FONTS['signs']
     data.size = height * FT * 1.43
     data.space_character = .96
+    return data
+
+
+def web_number(p, s, x, y, z, height):
+    """Bake only the visible front of the unit sign into its existing facade mesh."""
+    data = typeface(s,height)
+    data.fill_mode = 'FRONT'
+    obj = link(bpy.data.objects.new('Stencil '+s,data),p.folder)
+    bpy.context.view_layer.update()
+    mesh = obj.to_mesh()
+    mesh.calc_loop_triangles()
+    points = [(x+v.co.x/FT,y,z+v.co.y/FT) for v in mesh.vertices]
+    faces = [tuple(t.vertices) for t in mesh.loop_triangles if t.normal.z>0]
+    if not faces:
+        raise RuntimeError('No sign geometry for '+s)
+    p.add(points,faces,'Pale')
+    obj.to_mesh_clear()
+    bpy.data.objects.remove(obj,do_unlink=True)
+    bpy.data.curves.remove(data)
+
+
+def lettering(s, mat, x, y, z, height, folder, parent=None, angle=0, depth=.036):
+    if WEB:
+        return
+    data = typeface(s, height)
+    data.extrude = depth * FT
+    data.bevel_depth = .006 * FT
     obj = link(bpy.data.objects.new('Mark ' + s, data), folder)
     data.materials.append(ASSETS[mat])
     obj.parent = parent
