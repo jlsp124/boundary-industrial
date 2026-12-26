@@ -1,0 +1,25 @@
+---
+import Icon from './Icon.astro'
+const links = [
+  ['Development', '#development'], ['Units', '#units'], ['Location', '#location'], ['Questions', '#questions'],
+]
+---
+<a class="skip" href="#units">Skip to unit finder</a>
+<header class="mast" id="mast">
+  <a class="brand" href="#top" aria-label="Boundary home">
+    <span class="identity">Boundary</span>
+    <span class="property">Industrial condominiums<span>Prince George, BC</span></span>
+  </a>
+  <nav class="navigation" aria-label="Primary">
+    {links.map(([label, href]) => <a href={href}>{label}</a>)}
+  </nav>
+  <div class="nav-end">
+    <a class="enquire" href="#enquire">Enquire <Icon name="up-right" size={18} /></a>
+    <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="section-links" aria-label="Open menu"><span></span><span></span></button>
+  </div>
+  <nav id="section-links" class="menu-links" aria-label="Mobile" hidden>
+    {links.map(([label, href]) => <a href={href}>{label}</a>)}
+    <a href="#enquire">Enquire</a>
+    <p class="small">Independent architectural concept in Prince George, BC</p>
+  </nav>
+</header>

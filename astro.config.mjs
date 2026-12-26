@@ -5,5 +5,6 @@ export default defineConfig({
   base: '/boundary-industrial/',
   trailingSlash: 'always',
   output: 'static',
+  vite: { server: { watch: { ignored: ['**/.local/**'] } } },
   devToolbar: { enabled: false },
 })

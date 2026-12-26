@@ -1,0 +1,35 @@
+---
+interface Props {
+  name: 'arrow' | 'up-right' | 'down' | 'up' | 'pin' | 'close' | 'menu' | 'plus' | 'minus' | 'check' | 'chevron' | 'back' | 'share' | 'reset' | 'zoom' | 'cube' | 'list' | 'plan' | 'compare' | 'roof' | 'rotate' | 'expand' | 'copy' | 'print' | 'pause' | 'play'
+  size?: number
+}
+const { name, size = 20 } = Astro.props
+const paths = {
+  arrow: 'M3 12h18m-7-7 7 7-7 7',
+  'up-right': 'M5 19 19 5M6 5h13v13',
+  down: 'M12 3v18m-7-7 7 7 7-7',
+  up: 'M12 21V3m-7 7 7-7 7 7',
+  pin: 'M20 10c0 5.5-8 12-8 12S4 15.5 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+  close: 'm5 5 14 14M19 5 5 19',
+  menu: 'M2 8h20M2 16h20',
+  plus: 'M4 12h16M12 4v16', minus: 'M4 12h16',
+  check: 'm3 12 6 6L21 5',
+  chevron: 'm5 9 7 7 7-7',
+  back: 'M21 12H3m7-7-7 7 7 7',
+  share: 'M12 16V2M7 7l5-5 5 5M5 10H3v11h18V10h-2',
+  reset: 'M4 11a8 8 0 1 1 1 5M4 4v7h7',
+  zoom: 'M17 17l5 5M19 11a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM7 11h8M11 7v8',
+  cube: 'm12 2 9 5v10l-9 5-9-5V7Zm0 20V12M3 7l9 5 9-5',
+  list: 'M8 5h14M8 12h14M8 19h14M2 5h2M2 12h2M2 19h2',
+  plan: 'M3 3h18v18H3ZM3 11h7V3m5 18v-7h6',
+  compare: 'M3 4h7v16H3Zm11 0h7v16h-7Z',
+  roof: 'm2 9 10-6 10 6-10 6Zm0 6 10 6 10-6',
+  rotate: 'M15 5c4 1 7 3 7 6 0 4-4 7-10 7S2 15 2 11c0-2 2-4 5-5m-3-3 4 3-3 4',
+  expand: 'M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6',
+  copy: 'M9 9h12v12H9ZM5 15H3V3h12v2',
+  print: 'M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6ZM17 11h1',
+  pause: 'M8 4v16m8-16v16',
+  play: 'M6 4v16l13-8Z',
+}
+---
+<svg class="icon" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d={paths[name]} /></svg>
