@@ -1,0 +1,30 @@
+# Private working materials, QA output and editable sources
+.local/
+private/
+*.blend
+*.blend[0-9]*
+*.blend@
+*.exr
+*.hdr
+*.mov
+*.mp4
+*.webm
+
+# Local tooling
+node_modules/
+dist/
+.astro/
+.vite/
+coverage/
+playwright-report/
+test-results/
+__pycache__/
+.venv/
+.env*
+*.log
+*.pem
+*.key
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

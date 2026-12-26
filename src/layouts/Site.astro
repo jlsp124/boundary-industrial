@@ -1,0 +1,21 @@
+---
+const title = 'BOUNDARY — Industrial Condominiums in Prince George, BC'
+const description = 'An independent architectural concept for industrial strata ownership on Boundary Road in Prince George, British Columbia. All plans and unit information are illustrative.'
+---
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#eff0eb" />
+    <link rel="icon" type="image/svg+xml" href={import.meta.env.BASE_URL + 'mark.svg'} />
+    <title>{title}</title>
+    <slot name="head" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
