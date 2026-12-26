@@ -1,0 +1,94 @@
+/* One cover transform for the moving plate, measured opening and entrance labels. */
+.rise, .callout, .traces, .reel { opacity: 0; }
+.traces { position: absolute; inset: 0; color: white; filter: drop-shadow(0 1px 2px #141510); }
+#door-line, #yard-line { stroke-dasharray: 1; }
+#yard-pins { fill: var(--accent); }
+.yard-key { position: absolute; top: 0; left: 0; opacity: 0; transform: translate(-50%,-10%); padding: 5px 11px; color: var(--ink); background: white; border-radius: 2px; }
+.callout {
+  position: absolute;
+  inset: auto 0 0;
+  pointer-events: none;
+  padding: 18svh var(--gutter) var(--gutter);
+  color: white;
+  background: linear-gradient(0deg,#08100ff2,transparent);
+}
+.callout span { font-size: clamp(16px,1.32vw,23px); }
+.callout p { font: 460 clamp(31px,3.14vw,68px)/1.09 var(--display); letter-spacing: -.035em; margin-top: .13em; }
+.reel { position: absolute; inset: auto 0 0; height: 2px; background: #0003; }
+.reel div { height: 100%; transform-origin: left; background: var(--accent); }
+.court-shade {
+  position: absolute; inset: 0;
+  background: linear-gradient(0deg,#09110fee,#08141394 18%,transparent 42%);
+}
+.scene-text {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 5vw;
+  position: absolute;
+  bottom: var(--gutter);
+  left: var(--gutter);
+  right: var(--gutter);
+  color: white;
+}
+.scene-text h2 { font: 465 clamp(54px,5.85vw,121px)/1.01 var(--display); letter-spacing: -.048em; }
+.scene-text p { max-width: min(39vw,610px); font-size: clamp(17px,1.36vw,26px); line-height: 1.38; letter-spacing: -.008em; text-wrap: pretty; }
+.roof-link {
+  position: absolute;
+  left: 37%;
+  top: 40%;
+  transform: translate(-50%,calc(-100% + 10px));
+  display: flex;
+  align-items: center;
+  flex-direction: column-reverse;
+  filter: drop-shadow(0 3px 8px #10201d33);
+}
+.roof-link + .roof-link { left: 60%; top: 55%; }
+.roof-link .label {
+  background: var(--white); color: var(--ink);
+  padding: 10px 17px;
+  font: 545 clamp(15px,1.14vw,22px)/1.25 var(--sans);
+  border-radius: 2px;
+  transition: color .35s,background-color .35s,transform .5s var(--ease);
+}
+.cross { display: grid; justify-items: center; width: 20px; }
+.cross::before { content: ''; height: clamp(36px,6.5svh,96px); width: 1px; background: white; }
+.cross::after { content: ''; width: 10px; height: 10px; background: var(--accent); border-radius: 50%; border: 3px solid white; }
+.roof-link:is(:hover,:focus-visible) .label { background: var(--ink); color: white; transform: translateY(-4px); }
+.roof-link:is(:hover,:focus-visible) .cross::after { box-shadow: 0 0 0 6px #ffffff69; }
+@media (prefers-reduced-motion: no-preference) {
+  .menu-links { animation: slide-open .37s var(--ease); }
+  .menu-links a { animation: word-rise .46s .04s var(--ease) backwards; }
+  .menu-links a:nth-child(2) { animation-delay: .07s; }
+  .menu-links a:nth-child(3) { animation-delay: .11s; }
+  .menu-links a:nth-child(4) { animation-delay: .15s; }
+  .menu-links a:nth-child(5) { animation-delay: .19s; }
+  .cover-type h1 { animation: set-title 1.1s var(--ease) backwards; }
+  .mast > *:not(.menu-links) { animation: word-rise .75s .1s var(--ease) backwards; }
+  .arrival-caption > * { animation: word-rise .75s .33s var(--ease) backwards; }
+}
+@keyframes slide-open { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0); } }
+@keyframes set-title {
+  from { opacity: .01; translate: 0 .34em; clip-path: inset(0 0 38%); }
+  to { opacity: 1; translate: 0 0; clip-path: inset(-10% -4%); }
+}
+@keyframes word-rise { from { opacity: .01; transform: translateY(14px); } }
+@media (max-width: 760px) {
+  .story.live { height: 345svh; }
+  .court-shade { background: linear-gradient(0deg,#09110ff9 0%, #101f1bd2 21%,transparent 44%); }
+  .scene-text { flex-direction: column; align-items: start; gap: 14px; bottom: 5.3svh; }
+  .scene-text h2 { font-size: clamp(36px,10.75vw,60px); }
+  .scene-text p { max-width: 32em; font-size: clamp(16px,4.2vw,19px); }
+  .cross::before { height: 5.25svh; }
+  .roof-link .label { font-size: 14px; padding: 10px 13px; }
+  .roof-link { left: 33%; top: 48%; }
+  .roof-link + .roof-link { left: 67%; top: 51%; }
+  .callout { padding-bottom: 7.5svh; }
+}
+@media (max-height: 600px) and (orientation: landscape) {
+  .scene-text { flex-direction: row; align-items: end; }
+  .scene-text h2 { font-size: 34px; }
+  .scene-text p { max-width: 46vw; font-size: 13px; }
+  .cross::before { height: 18px; }
+  .callout p { font-size: 25px; margin-top: 2px; }
+}

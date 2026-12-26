@@ -1,0 +1,49 @@
+.workshop {
+  display: grid;
+  grid-template-columns: 59% 1fr;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-areas: 'views title' 'views copy' 'views choose';
+  padding-block: var(--section);
+  column-gap: 6.1vw;
+  background: var(--paper);
+}
+.workshop .heading { grid-area: title; max-width: 8.6em; font-size: clamp(46px,5vw,116px); margin-top: .12em; line-height: 1.03; }
+.shop-views { grid-area: views; display: grid; overflow: hidden; min-height: 100%; position: relative; background: #e2e0db; aspect-ratio: 1.44; width: 100%; }
+.shop-views img {
+  position: absolute; width: 100%; height: 100%; object-fit: cover;
+  transition: opacity .62s var(--ease), scale .92s var(--ease);
+}
+.shop-views img[aria-hidden="true"] { opacity: 0; scale: 1.026; }
+.shop-views img[aria-hidden="false"] { z-index: 1; }
+.shop-text { grid-area: copy; margin-top: clamp(20px,2.15vw,48px); max-width: 28vw; }
+.shop-text .small { margin-block: 1.2em; max-width: 32em; color: var(--soft); }
+.line-link { display: inline-flex; min-height: 44px; align-items: center; gap: .8em; font: 575 clamp(16px,1.19vw,22px)/1.4 var(--sans); letter-spacing: -.018em; }
+.line-link svg { transition: transform .35s var(--ease); }
+.line-link:hover { color: var(--ember); }
+.line-link:hover svg { transform: translateX(5px); }
+.shop-angles { grid-area: choose; align-self: end; display: flex; gap: clamp(14px,1.2vw,28px); padding-top: clamp(29px,3vw,72px); }
+.shop-angles button { display: grid; gap: 11px; justify-items: start; font: 490 clamp(14px,1.02vw,23px)/1.2 var(--sans); }
+.shop-angles img { width: clamp(94px,8.6vw,199px); height: auto; transition: opacity .25s; outline-offset: 3px; }
+.shop-angles button[aria-pressed="true"] img { outline: 1.5px solid var(--ink); }
+.shop-angles button[aria-pressed="false"]:not(:hover) img { opacity: .72; }
+@media(min-width: 851px) and (max-width: 1150px) {
+  .workshop { grid-template-columns: 55% 1fr; column-gap: 4vw; }
+  .shop-text { max-width: 100%; }
+}
+@media(max-width: 850px) {
+  .workshop {
+    grid-template-columns: 1fr; grid-template-rows: auto;
+    grid-template-areas: 'title' 'views' 'choose' 'copy'; padding-block: 48px;
+  }
+  .workshop .heading { font-size: clamp(42px,9vw,62px); max-width: 11em; margin: 0 0 26px; }
+  .shop-views { aspect-ratio: 1.24; }
+  .shop-text { max-width: 34em; margin-top: 24px; }
+  .shop-angles { padding: 17px 0 0; justify-content: start; gap: 24px; }
+  .shop-angles button { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+  .shop-angles img { width: 55px; }
+  .shop-text .small { margin-block: 12px; }
+}
+@media(max-width: 360px) {
+  .shop-angles { gap: 16px; }
+  .shop-angles img { width: 45px; }
+}
