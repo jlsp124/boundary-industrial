@@ -8,6 +8,7 @@ private/
 *.hdr
 *.mov
 *.mp4
+!public/views/*.mp4
 *.webm
 
 # Local tooling

@@ -183,6 +183,8 @@ def shell(u, parent, folder, open_door=False):
     p.box('Char', w-6, d+1.12, 8.26, 5.42, 2.55, .4)
     p.box('Light', w-6, d+1.1, 8, 3.82, .65, .15)
     if DETAILED:
+        for z in (7.7,15.4,23.1):
+            p.box('Sill',(w-9)/2,d+.021,z,w-9,.065,.058)
         for xx in range(5, w, 7):
             p.box('Sill', xx, d-.01, top/2, .09, .29, top)
         for xx in (2.14,w-2.14):

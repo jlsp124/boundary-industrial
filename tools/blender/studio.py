@@ -22,6 +22,16 @@ VIEWS = {
     'range': ((-342,-11,14),(-168,130,15),41,.066),
     'skyline': ((-348,-20,11),(-168,129,13),42,.023),
     'cover': ((-326,-18,10),(-173,145,19),42,.049),
+    'mobile': ((-280,-26,9),(-216,88,18),76,.008),
+    'shop': ((-283,-35,10),(-212,85,18),72,.007),
+    'walk': ((-276,-30,7.5),(-213,84,15),72,-.043),
+    'approach2': ((-327,-18,11),(-164,151,20),42,.035),
+    'phone': ((-296,-7,10),(-225,91,14),92,.105),
+    'phone2': ((-283,-11,7),(-226,89,13),83,.032),
+    'phone3': ((-304,-12,12),(-224,98,18),101,.016),
+    'phone4': ((-276,-26,9),(-226,87,15),80,.033),
+    'trail': ((-329,-14,9),(-168,141,18),44,.054),
+    'rise2': ((-350,-76,134),(-70,75,8),32,0),
     'arrival': ((-324,-19,12),(-172,139,20),43,.042),
     'road': ((-323,-23,8),(-176,137,20),45,.035),
     'dolly': ((-323,-20,9),(-198,124,19),39,.046),
@@ -48,7 +58,7 @@ def rig(scene, samples, size, golden=False, sky_name=None, rotation=0, mask=None
     scene.render.engine = 'CYCLES'
     scene.cycles.samples = samples
     scene.cycles.use_adaptive_sampling = True
-    scene.cycles.adaptive_threshold = .048 if samples > 12 else .09
+    scene.cycles.adaptive_threshold = .028 if samples > 12 else .075
     scene.cycles.use_denoising = True
     scene.cycles.denoiser = 'OPENIMAGEDENOISE'
     scene.cycles.max_bounces = 5
@@ -88,7 +98,7 @@ def rig(scene, samples, size, golden=False, sky_name=None, rotation=0, mask=None
     sun_data = bpy.data.lights.new('Low sun', 'SUN')
     sun_data.energy = 5.55 if golden else 6.55
     sun_data.angle = math.radians(1.62)
-    sun_data.color = (1,.64,.35) if golden else (1,.83,.61)
+    sun_data.color = (1,.71,.41) if golden else (1,.864,.684)
     sun = link(bpy.data.objects.new('Low sun', sun_data),'Studio')
     sun.location = (-50,-75,65)
     sun.rotation_euler = Vector((.94,.62,-.31 if golden else -.45)).to_track_quat('-Z', 'Y').to_euler()
@@ -138,7 +148,7 @@ def environment(world, name, rotation, golden):
     brightness = nodes.new('ShaderNodeMapRange')
     brightness.location = (-106,-200)
     brightness.inputs['To Min'].default_value = .46 if golden else .57
-    brightness.inputs['To Max'].default_value = 2.7 if name=='snow' else 2.4
+    brightness.inputs['To Max'].default_value = 2.7 if name=='snow' else 2.22
     bg = nodes['Background']
     bg.location = (250, 0)
     nodes['World Output'].location = (510, 0)
@@ -164,9 +174,9 @@ def mist(scene, mask):
     ramp.location = (-220, -110)
     stops = ramp.color_ramp.elements
     stops[1].color = (.69,.69,.69,1)
-    for x, v in ((.095,.022),(.32,.14),(.59,.405),(.998,.69)):
+    for x, v in ((.095,.022),(.32,.14),(.59,.405),(.998,.65)):
         stops.new(x).color = (v,v,v,1)
-    stops[len(stops)-1].color = (.03,.03,.03,1)
+    stops[len(stops)-1].color = (.495,.495,.495,1)
     mix = nodes.new('CompositorNodeMixRGB')
     mix.location = (120, 0)
     mix.inputs[2].default_value = (.887,1.057,1.183,1)

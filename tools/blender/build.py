@@ -26,12 +26,21 @@ def arguments():
     parser.add_argument('--views', nargs='*', choices=VIEWS, default=[])
     parser.add_argument('--samples', type=int, default=5)
     parser.add_argument('--size', type=int, nargs=2, default=[900, 540])
+    parser.add_argument('--film',choices=['wide','tall'])
+    parser.add_argument('--frames',type=int,default=145)
+    parser.add_argument('--only',type=int,nargs='*')
+    parser.add_argument('--resume',action='store_true')
     parser.add_argument('--pass-name', default='proof')
     return parser.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
 
 
 def main():
     args = arguments()
+    if sys.platform == 'win32':
+        # Leave interactive work responsive during long CPU renders.
+        import ctypes
+        kernel = ctypes.windll.kernel32
+        kernel.SetPriorityClass(ctypes.c_void_p(-1), 0x4000)  # BELOW_NORMAL
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.filepaths.save_version = 0
     surfaces()
@@ -55,6 +64,9 @@ def main():
         planting()
     camera = rig(scene, args.samples, args.size, args.sunset, args.sky, args.rotation,
                  args.pass_name if args.mask else None)
+    if args.film:
+        from flight import sequence
+        return sequence(scene,args)
     aim(camera, *VIEWS['approach'])
     if args.save:
         bpy.ops.file.pack_all()

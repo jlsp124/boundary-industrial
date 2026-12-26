@@ -9,11 +9,14 @@ def hardscape():
     b = site.box
     b('Asphalt',0,0,-1.83,601,445,3.3)
     b('Asphalt',-358,0,-1.8,119,65,3.25)
-    b('Earth',0,0,-2.7,748,496,3.46)
+    b('Grass',0,0,-2.38,748,480,3.81)
+    for y in (-222.4,222.4):
+        b('Sill',0,y,.042,601,1.08,.61)
     b('Asphalt',377,0,-1.8,153,65,3.25)
-    b('Asphalt',445,0,-1.78,43,322,3.23)
-    b('Asphalt',-388,0,-1.86,57,700,3.13)
-    for i in range(-7,8):
+    b('Asphalt',445,0,-1.78,43,1650,3.23)
+    b('Asphalt',-388,0,-1.86,57,1670,3.13)
+    for i in range(-18,19):
+        b('Safety',445,i*44,-.134,.32,18,.04)
         b('Safety',-388,i*44,-.26,.35,18,.04)
     for u in UNITS:
         x, y, w, s = u.originX, u.frontY, u.width, u.sign

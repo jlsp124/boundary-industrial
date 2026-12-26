@@ -159,6 +159,48 @@ def surfaces():
     material('Aspen', '99a64c', .8)
     material('Reed', 'b89d64', .8)
     material('Gold', 'd49a3e', .8)
+    if DETAILED and (WORK/'asphalt-Diffuse.jpg').exists():
+        pavement()
+
+
+def pavement():
+    """The CC0 aggregate scan supplements the procedural site material."""
+    tree = ASSETS['Asphalt'].node_tree
+    shader = tree.nodes.get('Principled BSDF')
+    link = tree.links.new
+    coords = tree.nodes.new('ShaderNodeTexCoord')
+    coords.location = (-1430,720)
+    scale = tree.nodes.new('ShaderNodeVectorMath')
+    scale.operation = 'SCALE'
+    scale.inputs['Scale'].default_value = 1/26
+    scale.location = (-1210,720)
+    link(coords.outputs['UV'],scale.inputs[0])
+    def photo(kind,y):
+        n = tree.nodes.new('ShaderNodeTexImage')
+        n.location = (-970,y)
+        n.image = bpy.data.images.load(str(WORK/('asphalt-'+kind+'.jpg')))
+        if kind!='Diffuse':
+            n.image.colorspace_settings.name = 'Non-Color'
+        link(scale.outputs[0],n.inputs[0])
+        return n.outputs[0]
+    colour = tree.nodes.new('ShaderNodeMixRGB')
+    colour.location = (-470,720)
+    colour.blend_type = 'MULTIPLY'
+    colour.inputs[0].default_value = .91
+    colour.inputs[2].default_value = (.43,.465,.457,1)
+    link(photo('Diffuse',910),colour.inputs[1])
+    link(colour.outputs[0],shader.inputs['Base Color'])
+    rough = tree.nodes.new('ShaderNodeMath')
+    rough.location = (-370,550)
+    rough.operation = 'MULTIPLY'
+    rough.inputs[1].default_value = .74
+    link(photo('Rough',600),rough.inputs[0])
+    link(rough.outputs[0],shader.inputs['Roughness'])
+    normal = tree.nodes.new('ShaderNodeNormalMap')
+    normal.location = (-610,1040)
+    normal.inputs['Strength'].default_value = .75
+    link(photo('nor_gl',1240),normal.inputs[1])
+    link(normal.outputs[0],shader.inputs['Normal'])
 
 
 BOX_FACES = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4),

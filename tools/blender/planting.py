@@ -193,6 +193,7 @@ def planting():
     for i in range(121):
         plant(grasses if i%7 else rock, R.uniform(-333,-303),R.uniform(34,53),.65,R.uniform(.6,2.44))
     plant(near,-308,44,.65,.62)
+    plant(near,-312,-36,.65,1.53)
     # The source meshes remain linked by their many instances.
     for template in near + grove + far + deciduous + grasses + rock:
         bpy.data.objects.remove(template, do_unlink=True)
@@ -204,7 +205,7 @@ def landscape(grove, far, deciduous, near):
     def elevation(x, y):
         lane = min(abs(x+388), abs(x-445))
         t = max(abs(x)-337,abs(y)-241)
-        if lane < 39 or abs(y)<32:
+        if lane < 39 or abs(y)<32 or (abs(y)<247 and abs(x)<380):
             return -.45
         k = min(1,max(0,(t-5)/160),max(0,(lane-39)/48))
         h = noise.fractal(Vector((x*.0024,y*.0024,.812)),.76,2.05,5)
@@ -247,24 +248,29 @@ def landscape(grove, far, deciduous, near):
             x,y = -316+i*15.5, sy*R.uniform(236,267)
             scatter(R.choice(grove if i%3 else near),x,y,-1,R.uniform(.65,1.33))
     # Irregular wooded ridgelines at progressively cooler aerial depths.
-    for i,(r,h,swatch) in enumerate([(1320,159,'637875'),(1870,249,'77908e'),(2830,414,'93a6a7'),(4230,735,'acc1c5')]):
+    for i,(r,h,swatch) in enumerate([(1320,177,'394f4a'),(1870,279,'4f6669'),(2830,426,'687b81'),(4230,750,'81949b')]):
         key = 'Haze'+str(i)
-        mat = material(key, swatch, .97)
-        em = mat.node_tree.nodes.new('ShaderNodeEmission')
-        em.inputs[0].default_value = mat.diffuse_color
-        em.inputs[1].default_value = 1.13
-        mat.node_tree.links.new(em.outputs[0],mat.node_tree.nodes.get('Material Output').inputs[0])
+        mat = material(key, swatch, .97, variance=.82, scale=.068, emission=.28)
+        shader = mat.node_tree.nodes.get('Principled BSDF')
+        shader.inputs['Specular IOR Level'].default_value = .12
         peaks = Part('Range '+str(i+1),'Horizon')
         pts, fs = [], []
-        count = 2600
+        count,rows = 1196,25
         for j in range(count):
             a = TAU*j/count
             p = polar(a)
-            f = noise.fractal(Vector((p.x*3.3,p.y*3.3,i+4.5)),1.09,2.1,8)
-            z = h*(.94+.49*f+.155*sin(a*5+i*2.61))+R.uniform(-2,6)
-            pts.extend([(r*p.x,r*p.y,-4),(r*p.x,r*p.y,z)])
-            k,l = j*2,((j+1)%count)*2
-            fs.append((k,k+1,l+1,l))
+            shape = noise.fractal(Vector((p.x*3.3,p.y*3.3,i+4.5)),.98,2.08,7)
+            for step in range(rows):
+                t = step/(rows-1)
+                radius = r*(.735+.331*t)
+                crease = noise.fractal(Vector((p.x*10,p.y*10,t*1.4+4*i)),.88,2.09,6)
+                edge = max(.002,1-abs(t-.79)*1.21)
+                z = h*(.79+.31*shape+.083*crease+.101*sin(6*a+i*2.61))*edge**.76
+                pts.append((radius*p.x,radius*p.y,z+R.uniform(-3,4)-6))
+                if step:
+                    k,l = j*rows+step,((j+1)%count)*rows+step
+                    fs.append((k-1,k,l))
+                    fs.append((k-1,l,l-1))
         peaks.add(pts,fs,key)
         obj = peaks.finish(unwrap=False)
         obj.visible_shadow = False
